@@ -214,6 +214,10 @@
     "username",
     "password"
   ],
+  "encryptedNative": [
+    "username",
+    "password"
+  ],
   "objects": [
     {
       "_id": "_design/hm-rega",
