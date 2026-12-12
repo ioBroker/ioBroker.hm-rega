@@ -105,6 +105,7 @@
       "it": "HomeMatic ReGaHSS",
       "es": "HomeMatic ReGaHSS",
       "pl": "HomeMatic ReGaHSS",
+      "uk": "HomeMatic ReGaHSS",
       "zh-cn": "HomeMatic ReGaHSS"
     },
     "desc": {
@@ -117,6 +118,7 @@
       "it": "Collega HomeMatic CCU \"Logic Layer\" (\"ReGaHSS\") a ioBroker",
       "es": "Conecta CCU HomeMatic \"Capa lógica\" (\"ReGaHSS\") a ioBroker",
       "pl": "Łączy HomeMatic CCU \"Logic Layer\" (\"ReGaHSS\") z ioBroker",
+      "uk": "Підключає логічний рівень HomeMatic CCU (\"ReGaHSS\") до ioBroker",
       "zh-cn": "将 HomeMatic CCU“逻辑层”（“ReGaHSS”）连接到 ioBroker"
     },
     "dependencies": [
@@ -127,7 +129,7 @@
     ],
     "globalDependencies": [
       {
-        "admin": ">=7.0.0"
+        "admin": ">=7.6.20"
       }
     ],
     "authors": [

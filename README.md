@@ -91,7 +91,7 @@ To reduce the number of requests from ioBroker to the ReGaHSS, the CCU can also 
 
 Here you define which information is copied from the CCU to ioBroker. The adapter creates the according objects and states in ioBroker.
 
-- **DutyCycle**: shows the duty cycle (in %)
+- **DutyCycle**: shows the duty cycle (in %). It is read when the adapter starts; to update it regularly, set the "interval (s)" next to it (0 = no cyclic update)
 - **variables**: copies the system variables from the CCU
 - **programs**: copies the program names from the CCU
 - **names**: copies the plain text names of the data points from the CCU
@@ -199,10 +199,12 @@ You can also change the port in the command line: `iob set hm-rega.<instance> --
 	### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+* (@GermanBluefox) Admin >= 7.6.20 is required now
 * (@GermanBluefox) Fixed `401 Unauthorized` with HTTPS and CCU authentication: since 6.0.0 the instance settings stored username and password unencrypted, but the adapter decrypted them. They are now encrypted by the admin and decrypted by js-controller (`encryptedNative`), credentials stored unencrypted are encrypted on the next start. If the CCU still answers with 401, enter username and password again (#813)
 * (@GermanBluefox) The state values are read again when a datapoint of the CCU delivers an ENUM text like `STATE_NOT_AVAILABLE` (e.g. unused channels of the HmIP-FALMOT-C12): such an answer could not be parsed, so no values were read at all (#673)
 * (@GermanBluefox) Names and texts of system variables that contain "nan" or "inf" (e.g. "Finanzen") are no longer corrupted
 * (@GermanBluefox) Logic and string system variables get no `min`/`max` anymore, existing ones are cleaned up (#491)
+* (@GermanBluefox) Added the Ukrainian translation of the instance settings and adjusted the layout of the settings for very small and very large screens
 
 ### 6.1.0 (2026-09-22)
 * (iobroker-bot) Adapter requires node.js >= 22.19.0 now.
@@ -234,8 +236,7 @@ You can also change the port in the command line: `iob set hm-rega.<instance> --
 ## License
 The MIT License (MIT)
 
-Copyright (c) 2014-2026 bluefox <dogafox@gmail.com>
-
+Copyright (c) 2014-2026 bluefox <dogafox@gmail.com>  
 Copyright (c) 2014 hobbyquaker
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
