@@ -198,6 +198,11 @@ You can also change the port in the command line: `iob set hm-rega.<instance> --
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (@GermanBluefox) The state values are read again when a datapoint of the CCU delivers an ENUM text like `STATE_NOT_AVAILABLE` (e.g. unused channels of the HmIP-FALMOT-C12): such an answer could not be parsed, so no values were read at all (#673)
+* (@GermanBluefox) Names and texts of system variables that contain "nan" or "inf" (e.g. "Finanzen") are no longer corrupted
+* (@GermanBluefox) Logic and string system variables get no `min`/`max` anymore, existing ones are cleaned up (#491)
+
 ### 6.1.0 (2026-09-22)
 * (iobroker-bot) Adapter requires node.js >= 22.19.0 now.
 * (@GermanBluefox) Removed prepare script

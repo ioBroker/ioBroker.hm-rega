@@ -65,6 +65,34 @@ export const chars: EscapeChar[] = [
 /** Characters which are not allowed in ioBroker object IDs */
 export const FORBIDDEN_CHARS = /[\][*,;'"`<>\\?]/g;
 
+/** A bare word (no number, no string) in the place of a value: after `:`, `[` or `,` and before `,`, `]` or `}` */
+const BARE_VALUE = /([:[,])\s*(-?[A-Za-z_]\w*)\s*(?=[,\]}])/g;
+
+/**
+ * Parses the JSON-like output of the ReGa scripts that write values (`datapoints.fn`, `polling.fn`,
+ * `variables.fn`). The line breaks are removed and the values that are no valid JSON are replaced:
+ * `nan`, `inf` and `-inf` by `null`, other bare words by a string, e.g. the ENUM text
+ * `STATE_NOT_AVAILABLE` that ReGa writes for the VALVE_STATE of an unused channel (#673).
+ *
+ * Only values are touched: strings are written with `WriteURL()`, which encodes `"` and `:`, so a
+ * bare word after `:` cannot be part of a string. Unlike the former `replace(/-inf|nan/g, 'null')`
+ * this leaves names like "Finanzen" alone.
+ *
+ * @param raw the output of the script
+ */
+export function parseRegaJson<T>(raw: string): T {
+    const json = raw.replace(/\n/g, '').replace(BARE_VALUE, (match, prefix: string, word: string) => {
+        if (word === 'true' || word === 'false' || word === 'null') {
+            return match;
+        }
+        if (/^-?(nan|inf)$/i.test(word)) {
+            return `${prefix}null`;
+        }
+        return `${prefix}"${word}"`;
+    });
+    return JSON.parse(json) as T;
+}
+
 /**
  * Converts a value of `datapoints.fn` to the type of the hm-rpc state. ReGa delivers some values as string,
  * although the hm-rpc state is a number, e.g. "STATE_NOT_AVAILABLE" for the ENUM VALVE_STATE of a not used
