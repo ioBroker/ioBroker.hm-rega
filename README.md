@@ -91,7 +91,7 @@ To reduce the number of requests from ioBroker to the ReGaHSS, the CCU can also 
 
 Here you define which information is copied from the CCU to ioBroker. The adapter creates the according objects and states in ioBroker.
 
-- **DutyCycle**: shows the duty cycle (in %)
+- **DutyCycle**: shows the duty cycle (in %). It is read when the adapter starts; to update it regularly, set the "interval (s)" next to it (0 = no cyclic update)
 - **variables**: copies the system variables from the CCU
 - **programs**: copies the program names from the CCU
 - **names**: copies the plain text names of the data points from the CCU
