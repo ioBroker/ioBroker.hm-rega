@@ -36,7 +36,7 @@ There is deliberately **no `prepare` script** — `npm ci`/`npm install` does no
 | `src/lib/types.ts` | shapes of the JSON that the `regascripts/*.fn` print |
 | `src/lib/utils.ts` | `chars` (WriteURL decoding table), `FORBIDDEN_CHARS`, `nameToString` |
 | `src/lib/enumNames.ts` | translations of the well-known CCU room/function names |
-| `src/lib/crypto.ts` | legacy XOR credential obfuscation |
+| `src/lib/credentials.ts` | recognizes credentials that the 6.x dialog stored in plain text |
 | `src/lib/adapter-config.d.ts` | augments `ioBroker.AdapterConfig` and `ioBroker.NotificationScopes` |
 | `regascripts/*.fn` | ReGa scripts executed on the CCU |
 | `admin/jsonConfig.json` | the configuration dialog |
@@ -64,7 +64,7 @@ HomeMatic ReGa script sources that `Write(...)` JSON-ish output.
 
 - On adapter ready, every `.fn` is compared against ioBroker **file storage** under the `hm-rega` meta object and rewritten if changed. `rega.runScriptFile(name)` then reads from file storage — **not from disk**. Editing a `.fn` therefore only takes effect after an adapter restart, and users can patch scripts in file storage without touching the npm package.
 - `syncRegaScripts()` resolves the directory as `join(__dirname, '..', 'regascripts')`, i.e. relative to `build/`.
-- The output is not valid JSON: newlines are stripped and `-inf`/`nan` are replaced by `null` before `JSON.parse`. Strings are written with ReGa's `WriteURL` and must be decoded with `this.unescape()` (table in `src/lib/utils.ts` + `decodeURI`).
+- The output is not valid JSON. `parseRegaJson()` (`src/lib/utils.ts`, used for datapoints/polling/variables) strips newlines and fixes bare words in value positions only: `nan`/`inf`/`-inf` → `null`, ENUM texts like `STATE_NOT_AVAILABLE` → string. This relies on every string being written with `WriteURL()` (which encodes `"`, `:` and `,`); a script that writes a raw string containing such characters breaks that assumption. The other scripts are still parsed with a plain `JSON.parse` after stripping newlines. Strings are written with ReGa's `WriteURL` and must be decoded with `this.unescape()` (table in `src/lib/utils.ts` + `decodeURI`).
 - `dutycycle.fn` shells out to `tclsh`/`xmlrpc` and returns a TCL-ish dict, not JSON — `HmRega.convertDataToJSONArray()` parses it positionally by key name. Any change to that script must be mirrored there.
 - `polling.fn` / `variables.fn` have `*Inv` twins used when `showInvSysVar` is set (hidden system variables).
 
@@ -122,7 +122,7 @@ Every other message is still executed as a ReGa script and answered with `{ resu
 ### Misc conventions
 
 - `FORBIDDEN_CHARS` (`src/lib/utils.ts`) is applied to every id fragment built from CCU names.
-- Credentials are only decrypted when `useHttps` is set, using the XOR helper in `src/lib/crypto.ts` with `system.config.native.secret`. The admin side must stay on `"type": "password", "encrypted": true` — `io-package.json` does not use `encryptedNative`, so switching would invalidate stored credentials.
+- `username`/`password` are in `encryptedNative` (and `protectedNative`): json-config encrypts them on save (AES, or legacy XOR when the system secret is no 48-digit hex key) and js-controller decrypts them into `this.config` before `onReady`, whatever `useHttps` says — the adapter never decrypts them itself. `"encrypted": true` on a json-config `password` field does nothing; only `encryptedNative` encrypts. 5.x stored XOR values, which js-controller still reads. 6.0.0–6.1.x stored plain text (#813); `migratePlainTextCredentials()` recognizes that by the control characters the XOR decryption produces (`src/lib/credentials.ts`) and re-stores the values with `updateConfig()`, which restarts the adapter. The Basic auth header is sent on HTTP as well.
 - Low battery: `LOWBAT_ALARM`/`LOW_BAT_ALARM` alarms feed `info.lowbatDevices` and `registerNotification('hm-rega', 'lowbat', …)`, which only fires for devices not already in the stored list. The scope is declared in `io-package.json` `notifications` and typed by augmenting `ioBroker.NotificationScopes`.
 - `main.ts` exports a factory when required (compact mode) and self-starts when run directly.
 - `getPrograms()` writes `native.PrgInfo` from `data[dp].DPInfo` although `programs.fn` emits `PrgInfo`. That mismatch is intentional (kept from the JS version) so existing objects do not change.

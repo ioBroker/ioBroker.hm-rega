@@ -370,7 +370,6 @@
                 "username": {
                     "type": "password",
                     "label": "Username",
-                    "encrypted": true,
                     "visible": true,
                     "disabled": "!data.useHttps",
                     "newLine": true,
@@ -383,7 +382,6 @@
                 "password": {
                     "type": "password",
                     "label": "Password",
-                    "encrypted": true,
                     "disabled": "!data.useHttps",
                     "xs": 12,
                     "sm": 12,
