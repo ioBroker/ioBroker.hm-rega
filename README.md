@@ -198,6 +198,10 @@ You can also change the port in the command line: `iob set hm-rega.<instance> --
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (@GermanBluefox) Admin >= 7.6.20 is required now
+* (@GermanBluefox) Added the Ukrainian translation of the instance settings and adjusted the layout of the settings for very small and very large screens
+
 ### 6.1.0 (2026-09-22)
 * (iobroker-bot) Adapter requires node.js >= 22.19.0 now.
 * (@GermanBluefox) Removed prepare script
@@ -228,8 +232,7 @@ You can also change the port in the command line: `iob set hm-rega.<instance> --
 ## License
 The MIT License (MIT)
 
-Copyright (c) 2014-2026 bluefox <dogafox@gmail.com>
-
+Copyright (c) 2014-2026 bluefox <dogafox@gmail.com>  
 Copyright (c) 2014 hobbyquaker
 
 Permission is hereby granted, free of charge, to any person obtaining a copy

@@ -12,9 +12,11 @@
                     "style": {
                         "width": "64px"
                     },
+                    "xs": 12,
                     "sm": 12,
                     "md": 2,
-                    "lg": 1
+                    "lg": 1,
+                    "xl": 1
                 },
                 "homematicAddress": {
                     "type": "autocompleteSendTo",
@@ -25,34 +27,41 @@
                     "validator": "!!data.homematicAddress",
                     "validatorErrorText": "Please enter the address of your CCU",
                     "validatorNoSaveOnError": true,
+                    "xs": 12,
                     "sm": 12,
                     "md": 6,
-                    "lg": 4
+                    "lg": 4,
+                    "xl": 4
                 },
                 "reconnectionInterval": {
                     "type": "number",
                     "label": "Reconnection interval(s)",
                     "min": 5,
                     "max": 600,
+                    "xs": 12,
                     "sm": 12,
                     "md": 4,
-                    "lg": 3
+                    "lg": 3,
+                    "xl": 3
                 },
-
                 "_interfaces": {
                     "type": "header",
                     "text": "Interfaces",
                     "size": 4,
                     "newLine": true,
-                    "sm": 12
+                    "xs": 12,
+                    "sm": 12,
+                    "xl": 12
                 },
                 "rfdEnabled": {
                     "type": "checkbox",
                     "label": "rfd",
                     "newLine": true,
+                    "xs": 12,
                     "sm": 12,
                     "md": 4,
-                    "lg": 3
+                    "lg": 3,
+                    "xl": 3
                 },
                 "rfdAdapter": {
                     "type": "selectSendTo",
@@ -64,17 +73,21 @@
                     "validator": "!data.rfdEnabled || (!!data.rfdAdapter && ![data.hs485dEnabled && data.hs485dAdapter, data.cuxdEnabled && data.cuxdAdapter, data.hmipEnabled && data.hmipAdapter, data.virtualDevicesEnabled && data.virtualDevicesAdapter].includes(data.rfdAdapter))",
                     "validatorErrorText": "Cannot use one adapter instance for more than one service.",
                     "validatorNoSaveOnError": true,
+                    "xs": 12,
                     "sm": 12,
                     "md": 8,
-                    "lg": 5
+                    "lg": 5,
+                    "xl": 5
                 },
                 "hs485dEnabled": {
                     "type": "checkbox",
                     "label": "hs485d (Wired)",
                     "newLine": true,
+                    "xs": 12,
                     "sm": 12,
                     "md": 4,
-                    "lg": 3
+                    "lg": 3,
+                    "xl": 3
                 },
                 "hs485dAdapter": {
                     "type": "selectSendTo",
@@ -86,17 +99,21 @@
                     "validator": "!data.hs485dEnabled || (!!data.hs485dAdapter && ![data.rfdEnabled && data.rfdAdapter, data.cuxdEnabled && data.cuxdAdapter, data.hmipEnabled && data.hmipAdapter, data.virtualDevicesEnabled && data.virtualDevicesAdapter].includes(data.hs485dAdapter))",
                     "validatorErrorText": "Cannot use one adapter instance for more than one service.",
                     "validatorNoSaveOnError": true,
+                    "xs": 12,
                     "sm": 12,
                     "md": 8,
-                    "lg": 5
+                    "lg": 5,
+                    "xl": 5
                 },
                 "cuxdEnabled": {
                     "type": "checkbox",
                     "label": "CUxD",
                     "newLine": true,
+                    "xs": 12,
                     "sm": 12,
                     "md": 4,
-                    "lg": 3
+                    "lg": 3,
+                    "xl": 3
                 },
                 "cuxdAdapter": {
                     "type": "selectSendTo",
@@ -108,17 +125,21 @@
                     "validator": "!data.cuxdEnabled || (!!data.cuxdAdapter && ![data.rfdEnabled && data.rfdAdapter, data.hs485dEnabled && data.hs485dAdapter, data.hmipEnabled && data.hmipAdapter, data.virtualDevicesEnabled && data.virtualDevicesAdapter].includes(data.cuxdAdapter))",
                     "validatorErrorText": "Cannot use one adapter instance for more than one service.",
                     "validatorNoSaveOnError": true,
+                    "xs": 12,
                     "sm": 12,
                     "md": 8,
-                    "lg": 5
+                    "lg": 5,
+                    "xl": 5
                 },
                 "hmipEnabled": {
                     "type": "checkbox",
                     "label": "HomeMatic IP",
                     "newLine": true,
+                    "xs": 12,
                     "sm": 12,
                     "md": 4,
-                    "lg": 3
+                    "lg": 3,
+                    "xl": 3
                 },
                 "hmipAdapter": {
                     "type": "selectSendTo",
@@ -130,17 +151,21 @@
                     "validator": "!data.hmipEnabled || (!!data.hmipAdapter && ![data.rfdEnabled && data.rfdAdapter, data.hs485dEnabled && data.hs485dAdapter, data.cuxdEnabled && data.cuxdAdapter, data.virtualDevicesEnabled && data.virtualDevicesAdapter].includes(data.hmipAdapter))",
                     "validatorErrorText": "Cannot use one adapter instance for more than one service.",
                     "validatorNoSaveOnError": true,
+                    "xs": 12,
                     "sm": 12,
                     "md": 8,
-                    "lg": 5
+                    "lg": 5,
+                    "xl": 5
                 },
                 "virtualDevicesEnabled": {
                     "type": "checkbox",
                     "label": "Virtual Devices",
                     "newLine": true,
+                    "xs": 12,
                     "sm": 12,
                     "md": 4,
-                    "lg": 3
+                    "lg": 3,
+                    "xl": 3
                 },
                 "virtualDevicesAdapter": {
                     "type": "selectSendTo",
@@ -152,42 +177,51 @@
                     "validator": "!data.virtualDevicesEnabled || (!!data.virtualDevicesAdapter && ![data.rfdEnabled && data.rfdAdapter, data.hs485dEnabled && data.hs485dAdapter, data.cuxdEnabled && data.cuxdAdapter, data.hmipEnabled && data.hmipAdapter].includes(data.virtualDevicesAdapter))",
                     "validatorErrorText": "Cannot use one adapter instance for more than one service.",
                     "validatorNoSaveOnError": true,
+                    "xs": 12,
                     "sm": 12,
                     "md": 8,
-                    "lg": 5
+                    "lg": 5,
+                    "xl": 5
                 },
-
                 "_polling": {
                     "type": "header",
                     "text": "Polling",
                     "size": 4,
                     "newLine": true,
-                    "sm": 12
+                    "xs": 12,
+                    "sm": 12,
+                    "xl": 12
                 },
                 "polling": {
                     "type": "checkbox",
                     "label": "Polling",
                     "newLine": true,
+                    "xs": 12,
                     "sm": 12,
                     "md": 4,
-                    "lg": 3
+                    "lg": 3,
+                    "xl": 3
                 },
                 "pollingInterval": {
                     "type": "number",
                     "label": "interval (s)",
                     "min": 10,
                     "disabled": "!data.polling",
+                    "xs": 12,
                     "sm": 12,
                     "md": 4,
-                    "lg": 3
+                    "lg": 3,
+                    "xl": 3
                 },
                 "pollingTrigger": {
                     "type": "text",
                     "label": "trigger",
                     "newLine": true,
+                    "xs": 12,
                     "sm": 12,
                     "md": 8,
-                    "lg": 6
+                    "lg": 6,
+                    "xl": 6
                 }
             }
         },
@@ -199,9 +233,11 @@
                     "type": "checkbox",
                     "label": "Sync dutycycle",
                     "newLine": true,
+                    "xs": 12,
                     "sm": 12,
                     "md": 4,
-                    "lg": 3
+                    "lg": 3,
+                    "xl": 3
                 },
                 "pollingIntervalDC": {
                     "type": "number",
@@ -209,89 +245,111 @@
                     "min": 0,
                     "help": "0 = no cyclic update",
                     "disabled": "!data.syncDutyCycle",
+                    "xs": 12,
                     "sm": 12,
                     "md": 4,
-                    "lg": 3
+                    "lg": 3,
+                    "xl": 3
                 },
                 "syncVariables": {
                     "type": "checkbox",
                     "label": "Sync variables",
                     "newLine": true,
+                    "xs": 12,
                     "sm": 12,
                     "md": 4,
-                    "lg": 3
+                    "lg": 3,
+                    "xl": 3
                 },
                 "showInvSysVar": {
                     "type": "checkbox",
                     "label": "Sync invisible variables",
                     "hidden": "!data.syncVariables",
+                    "xs": 12,
                     "sm": 12,
                     "md": 4,
-                    "lg": 3
+                    "lg": 3,
+                    "xl": 3
                 },
                 "syncPrograms": {
                     "type": "checkbox",
                     "label": "Sync programs",
                     "newLine": true,
+                    "xs": 12,
                     "sm": 12,
                     "md": 4,
-                    "lg": 3
+                    "lg": 3,
+                    "xl": 3
                 },
                 "syncNames": {
                     "type": "checkbox",
                     "label": "Sync names",
                     "newLine": true,
+                    "xs": 12,
                     "sm": 12,
                     "md": 4,
-                    "lg": 3
+                    "lg": 3,
+                    "xl": 3
                 },
                 "syncFavorites": {
                     "type": "checkbox",
                     "label": "Sync favorites",
                     "newLine": true,
+                    "xs": 12,
                     "sm": 12,
                     "md": 4,
-                    "lg": 3
+                    "lg": 3,
+                    "xl": 3
                 },
                 "enumFavorites": {
                     "type": "text",
                     "label": "enum",
                     "disabled": "!data.syncFavorites",
+                    "xs": 12,
                     "sm": 12,
                     "md": 4,
-                    "lg": 3
+                    "lg": 3,
+                    "xl": 3
                 },
                 "syncRooms": {
                     "type": "checkbox",
                     "label": "Sync rooms",
                     "newLine": true,
+                    "xs": 12,
                     "sm": 12,
                     "md": 4,
-                    "lg": 3
+                    "lg": 3,
+                    "xl": 3
                 },
                 "enumRooms": {
                     "type": "text",
                     "label": "enum",
                     "disabled": "!data.syncRooms",
+                    "xs": 12,
                     "sm": 12,
                     "md": 4,
-                    "lg": 3
+                    "lg": 3,
+                    "xl": 3
                 },
                 "syncFunctions": {
                     "type": "checkbox",
                     "label": "Sync functions",
                     "newLine": true,
+                    "xs": 12,
                     "sm": 12,
                     "md": 4,
-                    "lg": 3
+                    "lg": 3,
+                    "xl": 3
                 },
                 "enumFunctions": {
                     "type": "text",
                     "label": "enum",
                     "disabled": "!data.syncFunctions",
+                    "xs": 12,
                     "sm": 12,
                     "md": 4,
-                    "lg": 3
+                    "lg": 3,
+                    "xl": 3
                 }
             }
         },
@@ -303,9 +361,11 @@
                     "type": "checkbox",
                     "label": "Use https",
                     "newLine": true,
+                    "xs": 12,
                     "sm": 12,
                     "md": 4,
-                    "lg": 3
+                    "lg": 3,
+                    "xl": 3
                 },
                 "username": {
                     "type": "password",
@@ -314,18 +374,22 @@
                     "visible": true,
                     "disabled": "!data.useHttps",
                     "newLine": true,
+                    "xs": 12,
                     "sm": 12,
                     "md": 6,
-                    "lg": 4
+                    "lg": 4,
+                    "xl": 4
                 },
                 "password": {
                     "type": "password",
                     "label": "Password",
                     "encrypted": true,
                     "disabled": "!data.useHttps",
+                    "xs": 12,
                     "sm": 12,
                     "md": 6,
-                    "lg": 4
+                    "lg": 4,
+                    "xl": 4
                 },
                 "homematicPort": {
                     "type": "number",
@@ -335,9 +399,11 @@
                     "max": 65535,
                     "expertMode": true,
                     "newLine": true,
+                    "xs": 12,
                     "sm": 12,
                     "md": 6,
-                    "lg": 4
+                    "lg": 4,
+                    "xl": 4
                 },
                 "webinterfacePort": {
                     "type": "number",
@@ -351,9 +417,11 @@
                         "ignoreOwnChanges": true,
                         "calculateFunc": "(!data.webinterfacePort || data.webinterfacePort === 80 || data.webinterfacePort === 443) ? (data.useHttps ? 443 : 80) : data.webinterfacePort"
                     },
+                    "xs": 12,
                     "sm": 12,
                     "md": 6,
-                    "lg": 4
+                    "lg": 4,
+                    "xl": 4
                 },
                 "webinterfaceProtocol": {
                     "type": "text",
