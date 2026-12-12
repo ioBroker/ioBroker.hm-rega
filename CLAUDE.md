@@ -64,7 +64,7 @@ HomeMatic ReGa script sources that `Write(...)` JSON-ish output.
 
 - On adapter ready, every `.fn` is compared against ioBroker **file storage** under the `hm-rega` meta object and rewritten if changed. `rega.runScriptFile(name)` then reads from file storage — **not from disk**. Editing a `.fn` therefore only takes effect after an adapter restart, and users can patch scripts in file storage without touching the npm package.
 - `syncRegaScripts()` resolves the directory as `join(__dirname, '..', 'regascripts')`, i.e. relative to `build/`.
-- The output is not valid JSON: newlines are stripped and `-inf`/`nan` are replaced by `null` before `JSON.parse`. Strings are written with ReGa's `WriteURL` and must be decoded with `this.unescape()` (table in `src/lib/utils.ts` + `decodeURI`).
+- The output is not valid JSON. `parseRegaJson()` (`src/lib/utils.ts`, used for datapoints/polling/variables) strips newlines and fixes bare words in value positions only: `nan`/`inf`/`-inf` → `null`, ENUM texts like `STATE_NOT_AVAILABLE` → string. This relies on every string being written with `WriteURL()` (which encodes `"`, `:` and `,`); a script that writes a raw string containing such characters breaks that assumption. The other scripts are still parsed with a plain `JSON.parse` after stripping newlines. Strings are written with ReGa's `WriteURL` and must be decoded with `this.unescape()` (table in `src/lib/utils.ts` + `decodeURI`).
 - `dutycycle.fn` shells out to `tclsh`/`xmlrpc` and returns a TCL-ish dict, not JSON — `HmRega.convertDataToJSONArray()` parses it positionally by key name. Any change to that script must be mirrored there.
 - `polling.fn` / `variables.fn` have `*Inv` twins used when `showInvSysVar` is set (hidden system variables).
 

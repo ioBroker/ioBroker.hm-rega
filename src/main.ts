@@ -31,7 +31,7 @@ import { join } from 'node:path';
 import { Rega, type RegaError } from './lib/rega';
 import { words } from './lib/enumNames';
 import { detectPlainTextCredentials } from './lib/credentials';
-import { chars, convertRegaValue, FORBIDDEN_CHARS, nameToString } from './lib/utils';
+import { chars, convertRegaValue, FORBIDDEN_CHARS, nameToString, parseRegaJson } from './lib/utils';
 import type {
     CachedState,
     RegaAlarm,
@@ -849,7 +849,7 @@ class HmRega extends utils.Adapter {
         let data: RegaPollResult;
         try {
             // CCU sometimes uses -inf or nan, we should handle them as null
-            data = JSON.parse(raw.replace(/\n/gm, '').replace(/-inf|nan/g, 'null'));
+            data = parseRegaJson(raw);
         } catch {
             this.log.error(`Cannot parse answer for polling: ${raw}`);
             return;
@@ -1673,7 +1673,7 @@ class HmRega extends utils.Adapter {
 
         let data: RegaDatapoints;
         try {
-            data = JSON.parse(raw!.replace(/\n/gm, ''));
+            data = parseRegaJson(raw!);
         } catch {
             this.log.error(`Cannot parse answer for datapoints: ${raw}`);
             return;
@@ -1973,12 +1973,22 @@ class HmRega extends utils.Adapter {
         });
 
         const response: string[] = [];
+        /** Existing variables with min/max on a type other than number, which js-controller rejects (#491) */
+        const invalidRange = new Map<string, ioBroker.StateObject>();
 
         if (doc) {
             for (const row of doc.rows) {
-                const id = row.value?._id.split('.').pop();
+                const existing = row.value as ioBroker.StateObject | undefined;
+                const id = existing?._id.split('.').pop();
                 if (id) {
                     response.push(id);
+                }
+                if (
+                    existing?.common &&
+                    existing.common.type !== 'number' &&
+                    ('min' in existing.common || 'max' in existing.common)
+                ) {
+                    invalidRange.set(existing._id, existing);
                 }
             }
             this.log.info(`got ${doc.rows.length} variables`);
@@ -1991,7 +2001,7 @@ class HmRega extends utils.Adapter {
         let data: Record<string, RegaVariable>;
         try {
             // CCU sometimes uses -inf or nan, we should handle them as null
-            data = JSON.parse(raw!.replace(/\n/gm, '').replace(/-inf|nan/g, 'null'));
+            data = parseRegaJson(raw!);
         } catch {
             this.log.error(`Cannot parse answer for variables: ${raw}`);
             return;
@@ -2031,10 +2041,11 @@ class HmRega extends utils.Adapter {
                 native,
             };
 
-            if (data[dp].ValueMin || data[dp].ValueMin === 0) {
+            // js-controller only allows min/max on numbers, ReGa delivers them for logic and string variables, too (#491)
+            if (common.type === 'number' && (data[dp].ValueMin || data[dp].ValueMin === 0)) {
                 common.min = native.ValueMin as number;
             }
-            if (data[dp].ValueMax || data[dp].ValueMax === 0) {
+            if (common.type === 'number' && (data[dp].ValueMax || data[dp].ValueMax === 0)) {
                 common.max = native.ValueMax as number;
             }
             if (data[dp].ValueUnit) {
@@ -2079,6 +2090,13 @@ class HmRega extends utils.Adapter {
 
             if (!this.objects[fullId]) {
                 this.objects[fullId] = true;
+                const existing = invalidRange.get(fullId);
+                if (existing && common.type !== 'number') {
+                    // extendForeignObject keeps attributes, so remove min/max with a complete write
+                    delete existing.common.min;
+                    delete existing.common.max;
+                    await this.setForeignObjectAsync(fullId, existing);
+                }
                 await this.extendForeignObjectAsync(fullId, obj);
             }
 

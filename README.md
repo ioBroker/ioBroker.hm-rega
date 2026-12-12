@@ -200,6 +200,9 @@ You can also change the port in the command line: `iob set hm-rega.<instance> --
 -->
 ### **WORK IN PROGRESS**
 * (@GermanBluefox) Fixed `401 Unauthorized` with HTTPS and CCU authentication: since 6.0.0 the instance settings stored username and password unencrypted, but the adapter decrypted them. They are now encrypted by the admin and decrypted by js-controller (`encryptedNative`), credentials stored unencrypted are encrypted on the next start. If the CCU still answers with 401, enter username and password again (#813)
+* (@GermanBluefox) The state values are read again when a datapoint of the CCU delivers an ENUM text like `STATE_NOT_AVAILABLE` (e.g. unused channels of the HmIP-FALMOT-C12): such an answer could not be parsed, so no values were read at all (#673)
+* (@GermanBluefox) Names and texts of system variables that contain "nan" or "inf" (e.g. "Finanzen") are no longer corrupted
+* (@GermanBluefox) Logic and string system variables get no `min`/`max` anymore, existing ones are cleaned up (#491)
 
 ### 6.1.0 (2026-09-22)
 * (iobroker-bot) Adapter requires node.js >= 22.19.0 now.
