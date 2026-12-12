@@ -198,7 +198,7 @@ You can also change the port in the command line: `iob set hm-rega.<instance> --
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 6.2.0 (2026-12-12)
 * (@GermanBluefox) Admin >= 7.6.20 is required now
 * (@GermanBluefox) Fixed `401 Unauthorized` with HTTPS and CCU authentication: since 6.0.0 the instance settings stored username and password unencrypted, but the adapter decrypted them. They are now encrypted by the admin and decrypted by js-controller (`encryptedNative`), credentials stored unencrypted are encrypted on the next start. If the CCU still answers with 401, enter username and password again (#813)
 * (@GermanBluefox) The state values are read again when a datapoint of the CCU delivers an ENUM text like `STATE_NOT_AVAILABLE` (e.g. unused channels of the HmIP-FALMOT-C12): such an answer could not be parsed, so no values were read at all (#673)
@@ -226,10 +226,6 @@ You can also change the port in the command line: `iob set hm-rega.<instance> --
 ### 5.0.0 (2024-07-18)
 * (bluefox) required node 18
 * (bluefox) updated dependencies
-
-### 4.0.0 (2023-09-04)
-* (mcm1957) required node 16 due to adapter-core 3.x.x
-* (bluefox) removed deprecated package - `request`
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 
