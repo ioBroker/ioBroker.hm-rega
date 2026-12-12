@@ -36,7 +36,7 @@ There is deliberately **no `prepare` script** — `npm ci`/`npm install` does no
 | `src/lib/types.ts` | shapes of the JSON that the `regascripts/*.fn` print |
 | `src/lib/utils.ts` | `chars` (WriteURL decoding table), `FORBIDDEN_CHARS`, `nameToString` |
 | `src/lib/enumNames.ts` | translations of the well-known CCU room/function names |
-| `src/lib/crypto.ts` | legacy XOR credential obfuscation |
+| `src/lib/credentials.ts` | recognizes credentials that the 6.x dialog stored in plain text |
 | `src/lib/adapter-config.d.ts` | augments `ioBroker.AdapterConfig` and `ioBroker.NotificationScopes` |
 | `regascripts/*.fn` | ReGa scripts executed on the CCU |
 | `admin/jsonConfig.json` | the configuration dialog |
@@ -122,7 +122,7 @@ Every other message is still executed as a ReGa script and answered with `{ resu
 ### Misc conventions
 
 - `FORBIDDEN_CHARS` (`src/lib/utils.ts`) is applied to every id fragment built from CCU names.
-- Credentials are only decrypted when `useHttps` is set, using the XOR helper in `src/lib/crypto.ts` with `system.config.native.secret`. The admin side must stay on `"type": "password", "encrypted": true` — `io-package.json` does not use `encryptedNative`, so switching would invalidate stored credentials.
+- `username`/`password` are in `encryptedNative` (and `protectedNative`): json-config encrypts them on save (AES, or legacy XOR when the system secret is no 48-digit hex key) and js-controller decrypts them into `this.config` before `onReady`, whatever `useHttps` says — the adapter never decrypts them itself. `"encrypted": true` on a json-config `password` field does nothing; only `encryptedNative` encrypts. 5.x stored XOR values, which js-controller still reads. 6.0.0–6.1.x stored plain text (#813); `migratePlainTextCredentials()` recognizes that by the control characters the XOR decryption produces (`src/lib/credentials.ts`) and re-stores the values with `updateConfig()`, which restarts the adapter. The Basic auth header is sent on HTTP as well.
 - Low battery: `LOWBAT_ALARM`/`LOW_BAT_ALARM` alarms feed `info.lowbatDevices` and `registerNotification('hm-rega', 'lowbat', …)`, which only fires for devices not already in the stored list. The scope is declared in `io-package.json` `notifications` and typed by augmenting `ioBroker.NotificationScopes`.
 - `main.ts` exports a factory when required (compact mode) and self-starts when run directly.
 - `getPrograms()` writes `native.PrgInfo` from `data[dp].DPInfo` although `programs.fn` emits `PrgInfo`. That mismatch is intentional (kept from the JS version) so existing objects do not change.
