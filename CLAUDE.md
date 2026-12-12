@@ -108,7 +108,7 @@ Always use `this.setTimeout` / `this.setInterval` (adapter-core, auto-cleared on
 
 ### Admin configuration
 
-`admin/jsonConfig.json` (`common.adminUI.config = "json"`, admin >= 6.17.14). Translations are the flat `admin/i18n/<lang>.json` files, selected by `"i18n": true`.
+`admin/jsonConfig.json` (`common.adminUI.config = "json"`, admin >= 7.6.20). Translations are the flat `admin/i18n/<lang>.json` files, selected by `"i18n": true`.
 
 The two dynamic controls call back into the running instance via `sendTo`, handled in `onMessage()` **before** the legacy fallback:
 
@@ -129,4 +129,4 @@ Every other message is still executed as a ReGa script and answered with `{ resu
 
 ## Release flow
 
-Changelog lives in `README.md` under the `### **WORK IN PROGRESS**` placeholder comment; `release-script` (config in `.releaseconfig.json`) moves it into `io-package.json` `common.news`. CI (`.github/workflows/test-and-release.yml`) lints, type-checks, builds and runs `test:package`, then `test:integration` on Node 18/20/22 × Linux/Windows/macOS, and publishes to npm on tagged auto-merged PRs.
+Changelog lives in `README.md` under the `### **WORK IN PROGRESS**` placeholder comment; `release-script` (config in `.releaseconfig.json`) moves it into `io-package.json` `common.news`. CI (`.github/workflows/test-and-release.yml`) type-checks and lints (`ioBroker/testing-action-check`), then runs the adapter tests on Node 22/24/26 × Linux/Windows/macOS. Pushing a `v*` tag (done by `npm run release-*`) publishes to npm via trusted publishing.
