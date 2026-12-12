@@ -198,6 +198,9 @@ You can also change the port in the command line: `iob set hm-rega.<instance> --
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (@GermanBluefox) Fixed `401 Unauthorized` with HTTPS and CCU authentication: since 6.0.0 the instance settings stored username and password unencrypted, but the adapter decrypted them. They are now encrypted by the admin and decrypted by js-controller (`encryptedNative`), credentials stored unencrypted are encrypted on the next start. If the CCU still answers with 401, enter username and password again (#813)
+
 ### 6.1.0 (2026-09-22)
 * (iobroker-bot) Adapter requires node.js >= 22.19.0 now.
 * (@GermanBluefox) Removed prepare script

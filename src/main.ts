@@ -30,7 +30,7 @@ import { join } from 'node:path';
 
 import { Rega, type RegaError } from './lib/rega';
 import { words } from './lib/enumNames';
-import { decrypt } from './lib/crypto';
+import { detectPlainTextCredentials } from './lib/credentials';
 import { chars, convertRegaValue, FORBIDDEN_CHARS, nameToString } from './lib/utils';
 import type {
     CachedState,
@@ -54,8 +54,6 @@ import type {
 const LOWBAT_ALARM_IDS = ['LOWBAT_ALARM', 'LOW_BAT_ALARM'];
 /** Constant which indicates that lowbat is active */
 const LOWBAT_ACTIVE_INDICATOR = 1;
-/** Default secret if `system.config` has none */
-const DEFAULT_SECRET = 'Zgfr56gFe87jJOM';
 
 /** ReGa `ValueType` to ioBroker `common.type` */
 const COMMON_TYPES: Record<number, ioBroker.CommonType> = {
@@ -125,24 +123,39 @@ class HmRega extends utils.Adapter {
     // -----------------------------------------------------------------------------------------
 
     private async onReady(): Promise<void> {
-        if (this.config.useHttps) {
-            // if https, then we need auth data
-            try {
-                const obj = await this.getForeignObjectAsync('system.config');
-                const secret: string = obj?.native?.secret || DEFAULT_SECRET;
-
-                this.config.password = decrypt(secret, this.config.password);
-                this.config.username = decrypt(secret, this.config.username);
-            } catch (e) {
-                this.log.warn(`Could not decrypt credentials: ${(e as Error).message}`);
-            }
-        }
+        // username and password are in `encryptedNative`, js-controller already decrypted them
+        await this.migratePlainTextCredentials();
 
         await this.syncRegaScripts();
 
         this.hmRpcRegex = this.buildRpcRegex();
 
         this.main();
+    }
+
+    /**
+     * The 6.x admin dialog stored the credentials in plain text, which js-controller now runs through the
+     * legacy XOR decryption. Use the stored values instead and store them encrypted, see `credentials.ts`.
+     */
+    private async migratePlainTextCredentials(): Promise<void> {
+        try {
+            const obj = await this.getForeignObjectAsync(`system.adapter.${this.namespace}`);
+            const credentials = detectPlainTextCredentials(obj?.native, {
+                username: this.config.username,
+                password: this.config.password,
+            });
+            if (!credentials) {
+                return;
+            }
+            this.config.username = credentials.username;
+            this.config.password = credentials.password;
+
+            this.log.info('The CCU credentials were stored unencrypted and will now be stored encrypted');
+            // encrypts the values of `encryptedNative` and restarts the adapter
+            await this.updateConfig({ ...credentials });
+        } catch (e) {
+            this.log.warn(`Could not check the stored credentials: ${(e as Error).message}`);
+        }
     }
 
     /**

@@ -262,7 +262,11 @@ export class Rega {
                             if (result?.xml) {
                                 task.callback(stdout, result.xml);
                             } else {
-                                if (!res.complete) {
+                                if (res.statusCode === 401) {
+                                    this.logger.error(
+                                        `<-- 401 Unauthorized: the CCU rejected the credentials, please enter username and password again in the instance settings`,
+                                    );
+                                } else if (!res.complete) {
                                     this.logger.error(
                                         'The connection has been closed before fully receiving the response data',
                                     );
