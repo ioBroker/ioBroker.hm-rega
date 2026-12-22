@@ -34,6 +34,7 @@
     "Sync rooms": "房间",
     "Sync variables": "变量",
     "trigger": "扳机",
+    "trigger_help": "完整的状态 ID，例如 hm-rpc.0.BidCoS-RF.50.PRESS_SHORT 或 0_userdata.0.trigger。仍支持简写形式 BidCoS-RF:50.PRESS_SHORT。",
     "Use https": "使用 https",
     "Username": "用户名",
     "Virtual Devices": "Virtual Devices",

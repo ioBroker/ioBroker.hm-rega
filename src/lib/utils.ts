@@ -65,6 +65,41 @@ export const chars: EscapeChar[] = [
 /** Characters which are not allowed in ioBroker object IDs */
 export const FORBIDDEN_CHARS = /[\][*,;'"`<>\\?]/g;
 
+/**
+ * A full ioBroker state ID: `adapter.instance.rest`, e.g. `hm-rpc.1.INT0000001.1.PRESS_SHORT` or `0_userdata.0.trigger`.
+ * Adapter names are lower case, so the legacy form `BidCoS-RF.50.PRESS_SHORT` does not match.
+ */
+const FULL_STATE_ID = /^[a-z0-9_-]+\.\d+\..+/;
+
+/**
+ * Resolves the configured polling trigger to the ID of the state to subscribe (#826).
+ * A full state ID is used unchanged. The legacy form (`BidCoS-RF:50.PRESS_SHORT`) is appended to the rfd
+ * instance if it starts with `BidCoS-RF`, else to the wired instance.
+ *
+ * @param value the configured trigger
+ * @param config the instance configuration
+ * @returns the state ID, '' if no trigger is set or null if the instance of the legacy form is not set or not enabled
+ */
+export function resolvePollingTrigger(
+    value: string | undefined,
+    config: Pick<ioBroker.AdapterConfig, 'rfdAdapter' | 'rfdEnabled' | 'hs485dAdapter' | 'hs485dEnabled'>,
+): string | null {
+    const trigger = (value || '').trim();
+    if (!trigger) {
+        return '';
+    }
+    if (FULL_STATE_ID.test(trigger)) {
+        return trigger;
+    }
+
+    const id = trigger.replace(':', '.').replace(FORBIDDEN_CHARS, '_');
+    const [adapter, enabled] = id.match(/^BidCoS-RF/)
+        ? [config.rfdAdapter, config.rfdEnabled]
+        : [config.hs485dAdapter, config.hs485dEnabled];
+
+    return adapter && enabled ? `${adapter}.${id}` : null;
+}
+
 /** A bare word (no number, no string) in the place of a value: after `:`, `[` or `,` and before `,`, `]` or `}` */
 const BARE_VALUE = /([:[,])\s*(-?[A-Za-z_]\w*)\s*(?=[,\]}])/g;
 

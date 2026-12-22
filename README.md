@@ -87,6 +87,8 @@ If polling is activated, the adapter reads the ReGaHSS data from the CCU at regu
 
 To reduce the number of requests from ioBroker to the ReGaHSS, the CCU can also send the data on change. For this, use a virtual button of the CCU, which is switched in a CCU program. By default, this is the button `BidCoS-RF.50.PRESS_SHORT` (virtual key 50 of the CCU, short press), e.g. pressed by a CCU program when a system variable changes. hm-rpc reports the key press, and hm-rega then reads the system variables and programs at once.
 
+The trigger can be any ioBroker state, entered as full state ID or selected with the object selector, e.g. `hm-rpc.0.BidCoS-RF.50.PRESS_SHORT`, a virtual key of the HmIP-RCV or `0_userdata.0.trigger`. Every change of this state (with or without ack) starts the read. The short form without instance (`BidCoS-RF.50.PRESS_SHORT` or `BidCoS-RF:50.PRESS_SHORT`) is still supported: it is appended to the rfd instance if it starts with `BidCoS-RF`, otherwise to the wired instance, which must be enabled.
+
 ### Area "Synchronize"
 
 ![Synchronize](media/settings-sync.png)
@@ -207,6 +209,7 @@ You can also change the port in the command line: `iob set hm-rega.<instance> --
 	### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+* (@GermanBluefox) The polling trigger can now be any full state ID (#826)
 * (@GermanBluefox) Replaced the outdated screenshots of the instance settings in the documentation (#768)
 
 ### 6.2.0 (2026-12-12)

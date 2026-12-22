@@ -96,7 +96,7 @@ Every CCU interface name (`BidCos-RF`, `BidCos-Wired`, `CUxD`, `HmIP-RF`, `Virtu
 
 - `pollingTimer` — variables + programs, started at the end of `getVariables()`.
 - `pollingTimerDC` — duty cycle, started at the end of `getDutyCycle()` (`pollingIntervalDC` defaults to `0` = off).
-- `pollingTrigger` — an optional foreign hm-rpc state (a CCU button press) whose ack'd change forces `pollVariables()`.
+- `pollingTrigger` — an optional foreign state whose change (ack or not) forces `pollVariables()`. A full state ID is used as is, the legacy form (`BidCoS-RF:50.PRESS_SHORT`) is prefixed with the rfd/wired instance by `resolvePollingTrigger()` (`src/lib/utils.ts`).
 - `checkInit()` periodically writes a trigger datapoint so hm-rpc notices a dead connection. It has always been called with the **rfd** instance, whichever interface enabled it.
 - Writing `<hm-rpc>.updated` re-reads devices; `<hm-rpc>.info.connection` going true re-reads variables after a 60 s debounce.
 
