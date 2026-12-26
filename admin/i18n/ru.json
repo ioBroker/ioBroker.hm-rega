@@ -34,6 +34,7 @@
     "Sync rooms": "комнат",
     "Sync variables": "переменных",
     "trigger": "Триггер",
+    "trigger_help": "Полный ID состояния, например hm-rpc.0.BidCoS-RF.50.PRESS_SHORT или 0_userdata.0.trigger. Краткая форма BidCoS-RF:50.PRESS_SHORT по-прежнему поддерживается.",
     "Use https": "использовать https",
     "Username": "имя пользователя",
     "Virtual Devices": "Virtual Devices",

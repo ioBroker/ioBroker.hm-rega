@@ -214,8 +214,9 @@
                     "xl": 3
                 },
                 "pollingTrigger": {
-                    "type": "text",
+                    "type": "objectId",
                     "label": "trigger",
+                    "help": "trigger_help",
                     "newLine": true,
                     "xs": 12,
                     "sm": 12,

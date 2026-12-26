@@ -31,7 +31,14 @@ import { join } from 'node:path';
 import { Rega, type RegaError } from './lib/rega';
 import { words } from './lib/enumNames';
 import { detectPlainTextCredentials } from './lib/credentials';
-import { chars, convertRegaValue, FORBIDDEN_CHARS, nameToString, parseRegaJson } from './lib/utils';
+import {
+    chars,
+    convertRegaValue,
+    FORBIDDEN_CHARS,
+    nameToString,
+    parseRegaJson,
+    resolvePollingTrigger,
+} from './lib/utils';
 import type {
     CachedState,
     RegaAlarm,
@@ -263,15 +270,13 @@ class HmRega extends utils.Adapter {
     private main(): void {
         this.config.reconnectionInterval = Math.round(Number(this.config.reconnectionInterval)) || 30;
 
-        if (this.config.pollingTrigger) {
-            this.config.pollingTrigger = this.config.pollingTrigger.replace(':', '.').replace(FORBIDDEN_CHARS, '_');
-
-            if (this.config.pollingTrigger.match(/^BidCoS-RF/)) {
-                this.pollingTrigger = `${this.config.rfdAdapter}.${this.config.pollingTrigger}`;
-            } else {
-                this.pollingTrigger = `${this.config.hs485dAdapter}.${this.config.pollingTrigger}`;
-            }
-
+        const pollingTrigger = resolvePollingTrigger(this.config.pollingTrigger, this.config);
+        if (pollingTrigger === null) {
+            this.log.warn(
+                `The hm-rpc instance for the trigger "${this.config.pollingTrigger}" is not set or not enabled. Please enter the full state ID as trigger, e.g. "hm-rpc.0.BidCoS-RF.50.PRESS_SHORT"`,
+            );
+        } else if (pollingTrigger) {
+            this.pollingTrigger = pollingTrigger;
             this.log.info(`subscribe ${this.pollingTrigger}`);
             this.subscribeForeignStates(this.pollingTrigger);
         }
@@ -447,13 +452,17 @@ class HmRega extends utils.Adapter {
     }
 
     private async onStateChange(id: string, state: ioBroker.State | null | undefined): Promise<void> {
-        if (!state || state.ack) {
-            if (state && id === this.pollingTrigger) {
-                this.log.info('pollingTrigger');
-                if (this.config.syncVariables) {
-                    void this.pollVariables();
-                }
+        // any state can be the trigger (#826), so ack=false must not be written to the CCU
+        if (state && this.pollingTrigger && id === this.pollingTrigger) {
+            this.log.info('pollingTrigger');
+            if (this.config.syncVariables) {
+                void this.pollVariables();
             }
+            return;
+        }
+
+        if (!state || state.ack) {
+            // nothing to do
         } else if (id.match(/_ALARM$/)) {
             this.setTimeout(() => this.acknowledgeAlarm(id), 100);
         } else if (this.isRpcState(id, 'updated')) {
@@ -513,7 +522,7 @@ class HmRega extends utils.Adapter {
                     rid[2] = '41';
                 }
 
-                if (!this.states[id] && id !== this.pollingTrigger) {
+                if (!this.states[id]) {
                     if (!id.match(/\.updated$/)) {
                         this.log.warn(`Got unexpected ID: ${id}`);
                     }
