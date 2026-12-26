@@ -129,4 +129,4 @@ Every other message is still executed as a ReGa script and answered with `{ resu
 
 ## Release flow
 
-Changelog lives in `README.md` under the `### **WORK IN PROGRESS**` placeholder comment; `release-script` (config in `.releaseconfig.json`) moves it into `io-package.json` `common.news`. CI (`.github/workflows/test-and-release.yml`) type-checks and lints (`ioBroker/testing-action-check`), then runs the adapter tests on Node 22/24/26 × Linux/Windows/macOS. Pushing a `v*` tag (done by `npm run release-*`) publishes to npm via trusted publishing.
+Changelog lives in `README.md` under the `### **WORK IN PROGRESS**` placeholder comment; `release-script` (config in `.releaseconfig.json`) moves it into `io-package.json` `common.news`. CI (`.github/workflows/test-and-release.yml`) type-checks and lints (`ioBroker/testing-action-check`), then runs the adapter tests on Node 22/24/26 × Linux/Windows. Pushing a `v*` tag (done by `npm run release-*`) publishes to npm via trusted publishing.
