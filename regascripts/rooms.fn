@@ -1,4 +1,4 @@
-!# rooms.fn 1.2
+!# rooms.fn 1.3
 !#
 !# Dieses Script gibt eine Liste der Raeume als JSON Objekt aus
 !#
@@ -33,16 +33,19 @@ foreach (sRoomId, dom.GetObject(ID_ROOMS).EnumUsedIDs())
         oChannel = dom.GetObject(sChannelId);
         ! Objekt ueberspringen, falls nicht vom Typ CHANNEL (33)
         if (oChannel.Type() != 33) { continue; }
-        
-		if (bFirstSecond == false) {
-		  Write(',');
-		} else {
-		  bFirstSecond = false;
-		}
+
         string sIfaceId = oChannel.Interface();
-        string sIface = dom.GetObject(sIfaceId).Name();
-        Write('{"Address":"' # oChannel.Address() # '",');
-        Write('"Interface":"' # sIface # '"}');
+        object oIface = dom.GetObject(sIfaceId);
+        !# Kanaele ohne Interface ueberspringen (z.B. Reste geloeschter CUxD-Geraete): .Name() bricht sonst das Skript ab
+        if (oIface) {
+            if (bFirstSecond == false) {
+                Write(',');
+            } else {
+                bFirstSecond = false;
+            }
+            Write('{"Address":"' # oChannel.Address() # '",');
+            Write('"Interface":"' # oIface.Name() # '"}');
+        }
 
     }
     Write(']}');

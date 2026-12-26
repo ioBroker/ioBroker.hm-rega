@@ -1,4 +1,4 @@
-!# devices.fn 1.4
+!# devices.fn 1.5
 !#
 !# Dieses Homematic-Script gibt eine Liste aller Geraete/Kanaele als JSON String aus
 !#
@@ -17,9 +17,11 @@ foreach (sDevId, root.Devices().EnumUsedIDs()) {
     object oDevice   = dom.GetObject(sDevId);
     boolean bDevReady = oDevice.ReadyConfig();
     string sDevInterfaceId = oDevice.Interface();
-    string sDevInterface   = dom.GetObject(sDevInterfaceId).Name();
-    
-    if (bDevReady) {
+    object oInterface      = dom.GetObject(sDevInterfaceId);
+
+    !# Geraete ohne Interface ueberspringen (z.B. Reste geloeschter CUxD-Geraete): .Name() bricht sonst das Skript ab
+    if (bDevReady && oInterface) {
+        string sDevInterface = oInterface.Name();
 
         if (dFirst) {
           dFirst = false;
