@@ -208,7 +208,7 @@ You can also change the port in the command line: `iob set hm-rega.<instance> --
 -->
 ### **WORK IN PROGRESS**
 * (@GermanBluefox) Replaced the outdated screenshots of the instance settings in the documentation (#768)
-* (@GermanBluefox) Devices whose interface no longer exists on the CCU (e.g. leftovers of deleted CUxD devices) are skipped: they aborted the script, so no device names were read at all (`Cannot parse answer for devices`) (#793, #414)
+* (@GermanBluefox) Devices whose interface no longer exists on the CCU (e.g. leftovers of deleted CUxD devices) and their channels are skipped: they aborted the script, so no device names, rooms, functions or favorites were read at all (`Cannot parse answer for devices`) (#793, #414)
 
 ### 6.2.0 (2026-12-12)
 * (@GermanBluefox) Admin >= 7.6.20 is required now
