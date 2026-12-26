@@ -28,7 +28,7 @@ export interface RegaOptions {
     reconnectionInterval: number;
     logger: ioBroker.Logger;
     /** Reads a ReGa script from the ioBroker file storage */
-    readFile: (adapterName: string, fileName: string) => Promise<{ file: string | Buffer; mimeType?: string }>;
+    readFile: (adapterName: string, fileName: string) => Promise<{ file: string | Buffer | null; mimeType?: string }>;
     secure: boolean;
     username: string;
     password: string;
@@ -167,6 +167,10 @@ export class Rega {
 
         try {
             const data = await this.options.readFile('hm-rega', `regascripts/${script}.fn`);
+            if (!data.file) {
+                this.logger.error(`runScriptFile ${script}.fn is empty or does not exist in the file storage`);
+                return undefined;
+            }
             const source = typeof data.file === 'string' ? data.file : data.file.toString('utf8');
 
             return await new Promise<string | undefined>(resolve => {

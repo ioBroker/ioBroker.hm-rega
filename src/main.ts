@@ -187,7 +187,7 @@ class HmRega extends utils.Adapter {
             const regascripts = readdirSync(scriptDir);
             for (const regascript of regascripts) {
                 const sourceFile = readFileSync(join(scriptDir, regascript), 'utf-8');
-                let targetFile: { file: string | Buffer } | undefined;
+                let targetFile: { file: string | Buffer | null } | undefined;
 
                 try {
                     targetFile = await this.readFileAsync('hm-rega', `regascripts/${regascript}`);
