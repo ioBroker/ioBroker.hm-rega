@@ -1,4 +1,4 @@
-!# favorites.fn 1.1
+!# favorites.fn 1.2
 !#
 !# Dieses Script gibt die Favoriten als JSON String aus
 !#
@@ -42,19 +42,27 @@ foreach (sFavoriteId, dom.GetObject(ID_FAVORITES).EnumUsedIDs()) {
          Write('":{"id":' # favId # ',"Channels":[');
          bFirst = true;
          foreach (chId, fav.EnumUsedIDs()) {
-     	 if (bFirst) {
-           bFirst = false;
-         } else {
-           Write(',');
-         }
          object chObj = dom.GetObject(chId);
          if (chObj.TypeName() == 'CHANNEL') {
            string sIfaceId = chObj.Interface();
-           string sIface = dom.GetObject(sIfaceId).Name();
-           Write('{"Address":"' # chObj.Address() # '",');
-           Write('"Interface":"' # sIface # '"}');
+           object oIface = dom.GetObject(sIfaceId);
+           !# Kanaele ohne Interface ueberspringen (z.B. Reste geloeschter CUxD-Geraete): .Name() bricht sonst das Skript ab
+           if (oIface) {
+             if (bFirst) {
+               bFirst = false;
+             } else {
+               Write(',');
+             }
+             Write('{"Address":"' # chObj.Address() # '",');
+             Write('"Interface":"' # oIface.Name() # '"}');
+           }
          } else {
-       	   Write(chId);
+           if (bFirst) {
+             bFirst = false;
+           } else {
+             Write(',');
+           }
+           Write(chId);
          }
        }
        Write( ']}');
