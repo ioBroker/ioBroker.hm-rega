@@ -57,27 +57,27 @@ Create and configure the instance of the hm-rpc adapter, which was installed tog
 
 ## Configuration
 
-![Selection menu](media/01c7dbc4da0240421b0711b331971d2d.png)
+![Selection menu](media/settings-tabs.png)
 
 *Selection menu at the top*
 
 The selection menu at the top has three areas:
 
-### Area "Main settings"
+### Area "General settings"
 
-![Main settings](media/3e0325b2bf61e508e131f8792e2c004d.png)
+![General settings](media/settings-general.png)
 
-*Main settings*
+*General settings*
 
 The basic settings are made in this area.
 
-You can select the IP address of the CCU in the drop-down menu. You can also change the reconnection interval (default: 30 seconds).
+Enter the IP address of the CCU. The list of the field offers the CCU addresses of your hm-rpc instances, so configure hm-rpc first. You can also change the reconnection interval (default: 30 seconds).
 
-![Assignment of the RPC instances](media/ce181cdbb3b8979e1233b57a4588cf1d.png)
+![Assignment of the RPC instances](media/settings-interfaces.png)
 
 *Assignment of the RPC instances*
 
-After that, activate the required services and connect every service with the matching hm-rpc instance.
+After that, activate the required services and connect every service with the matching hm-rpc instance. The list only offers the hm-rpc instances with the matching module (e.g. the module "HomeMatic IP" for the service HomeMatic IP) and the same CCU address. If the instance of hm-rega is not running, the hm-rpc instance can be entered manually.
 
 **Polling**
 
@@ -85,14 +85,20 @@ If polling is activated, the adapter reads the ReGaHSS data from the CCU at regu
 
 **Trigger**
 
-To reduce the number of requests from ioBroker to the ReGaHSS, the CCU can also send the data on change. For this, use a virtual button of the CCU, which is switched in a CCU program. By default, this is the button `BidCosRF.50.PRESS_SHORT` (see the example program).
+To reduce the number of requests from ioBroker to the ReGaHSS, the CCU can also send the data on change. For this, use a virtual button of the CCU, which is switched in a CCU program. By default, this is the button `BidCoS-RF.50.PRESS_SHORT` (virtual key 50 of the CCU, short press), e.g. pressed by a CCU program when a system variable changes. hm-rpc reports the key press, and hm-rega then reads the system variables and programs at once.
+
+The trigger can be any ioBroker state, entered as full state ID or selected with the object selector, e.g. `hm-rpc.0.BidCoS-RF.50.PRESS_SHORT`, a virtual key of the HmIP-RCV or `0_userdata.0.trigger`. Every change of this state (with or without ack) starts the read. The short form without instance (`BidCoS-RF.50.PRESS_SHORT` or `BidCoS-RF:50.PRESS_SHORT`) is still supported: it is appended to the rfd instance if it starts with `BidCoS-RF`, otherwise to the wired instance, which must be enabled.
 
 ### Area "Synchronize"
+
+![Synchronize](media/settings-sync.png)
+
+*Synchronize*
 
 Here you define which information is copied from the CCU to ioBroker. The adapter creates the according objects and states in ioBroker.
 
 - **DutyCycle**: shows the duty cycle (in %). It is read when the adapter starts; to update it regularly, set the "interval (s)" next to it (0 = no cyclic update)
-- **variables**: copies the system variables from the CCU
+- **variables**: copies the system variables from the CCU, with **Invisible variables** also the hidden ones (see the FAQ)
 - **programs**: copies the program names from the CCU
 - **names**: copies the plain text names of the data points from the CCU
 - **favorites**: copies the favorites and lists them
@@ -101,7 +107,11 @@ Here you define which information is copied from the CCU to ioBroker. The adapte
 
 ### Area "Additional settings"
 
-Here you decide if https (an encrypted connection) must be used. If https is activated, you must enter the user name and the according password.
+![Additional settings](media/settings-additional.png)
+
+*Additional settings*
+
+Here you decide if https (an encrypted connection) must be used. If https is activated, you must enter the user name and the according password. The ports of the ReGaHSS API ("Rega port") and of the web interface are only shown in the *expert mode*.
 
 When all settings are done, close the configuration page with the button "save and close" below the settings. The adapter stops, and the instance starts again with the new values.
 
@@ -199,6 +209,11 @@ You can also change the port in the command line: `iob set hm-rega.<instance> --
 	### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+* (@GermanBluefox) The polling trigger can now be any full state ID (#826)
+* (@GermanBluefox) Replaced the outdated screenshots of the instance settings in the documentation (#768)
+* (@GermanBluefox) Devices whose interface no longer exists on the CCU (e.g. leftovers of deleted CUxD devices) and their channels are skipped: they aborted the script, so no device names, rooms, functions or favorites were read at all (`Cannot parse answer for devices`) (#793, #414)
+
+### 6.2.0 (2026-12-12)
 * (@GermanBluefox) Admin >= 7.6.20 is required now
 * (@GermanBluefox) Fixed `401 Unauthorized` with HTTPS and CCU authentication: since 6.0.0 the instance settings stored username and password unencrypted, but the adapter decrypted them. They are now encrypted by the admin and decrypted by js-controller (`encryptedNative`), credentials stored unencrypted are encrypted on the next start. If the CCU still answers with 401, enter username and password again (#813)
 * (@GermanBluefox) The state values are read again when a datapoint of the CCU delivers an ENUM text like `STATE_NOT_AVAILABLE` (e.g. unused channels of the HmIP-FALMOT-C12): such an answer could not be parsed, so no values were read at all (#673)
@@ -226,10 +241,6 @@ You can also change the port in the command line: `iob set hm-rega.<instance> --
 ### 5.0.0 (2024-07-18)
 * (bluefox) required node 18
 * (bluefox) updated dependencies
-
-### 4.0.0 (2023-09-04)
-* (mcm1957) required node 16 due to adapter-core 3.x.x
-* (bluefox) removed deprecated package - `request`
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 
