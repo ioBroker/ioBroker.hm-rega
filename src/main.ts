@@ -30,8 +30,15 @@ import { join } from 'node:path';
 
 import { Rega, type RegaError } from './lib/rega';
 import { words } from './lib/enumNames';
-import { decrypt } from './lib/crypto';
-import { chars, convertRegaValue, FORBIDDEN_CHARS, nameToString } from './lib/utils';
+import { detectPlainTextCredentials } from './lib/credentials';
+import {
+    chars,
+    convertRegaValue,
+    FORBIDDEN_CHARS,
+    nameToString,
+    parseRegaJson,
+    resolvePollingTrigger,
+} from './lib/utils';
 import type {
     CachedState,
     RegaAlarm,
@@ -54,8 +61,6 @@ import type {
 const LOWBAT_ALARM_IDS = ['LOWBAT_ALARM', 'LOW_BAT_ALARM'];
 /** Constant which indicates that lowbat is active */
 const LOWBAT_ACTIVE_INDICATOR = 1;
-/** Default secret if `system.config` has none */
-const DEFAULT_SECRET = 'Zgfr56gFe87jJOM';
 
 /** ReGa `ValueType` to ioBroker `common.type` */
 const COMMON_TYPES: Record<number, ioBroker.CommonType> = {
@@ -125,24 +130,39 @@ class HmRega extends utils.Adapter {
     // -----------------------------------------------------------------------------------------
 
     private async onReady(): Promise<void> {
-        if (this.config.useHttps) {
-            // if https, then we need auth data
-            try {
-                const obj = await this.getForeignObjectAsync('system.config');
-                const secret: string = obj?.native?.secret || DEFAULT_SECRET;
-
-                this.config.password = decrypt(secret, this.config.password);
-                this.config.username = decrypt(secret, this.config.username);
-            } catch (e) {
-                this.log.warn(`Could not decrypt credentials: ${(e as Error).message}`);
-            }
-        }
+        // username and password are in `encryptedNative`, js-controller already decrypted them
+        await this.migratePlainTextCredentials();
 
         await this.syncRegaScripts();
 
         this.hmRpcRegex = this.buildRpcRegex();
 
         this.main();
+    }
+
+    /**
+     * The 6.x admin dialog stored the credentials in plain text, which js-controller now runs through the
+     * legacy XOR decryption. Use the stored values instead and store them encrypted, see `credentials.ts`.
+     */
+    private async migratePlainTextCredentials(): Promise<void> {
+        try {
+            const obj = await this.getForeignObjectAsync(`system.adapter.${this.namespace}`);
+            const credentials = detectPlainTextCredentials(obj?.native, {
+                username: this.config.username,
+                password: this.config.password,
+            });
+            if (!credentials) {
+                return;
+            }
+            this.config.username = credentials.username;
+            this.config.password = credentials.password;
+
+            this.log.info('The CCU credentials were stored unencrypted and will now be stored encrypted');
+            // encrypts the values of `encryptedNative` and restarts the adapter
+            await this.updateConfig({ ...credentials });
+        } catch (e) {
+            this.log.warn(`Could not check the stored credentials: ${(e as Error).message}`);
+        }
     }
 
     /**
@@ -167,7 +187,7 @@ class HmRega extends utils.Adapter {
             const regascripts = readdirSync(scriptDir);
             for (const regascript of regascripts) {
                 const sourceFile = readFileSync(join(scriptDir, regascript), 'utf-8');
-                let targetFile: { file: string | Buffer } | undefined;
+                let targetFile: { file: string | Buffer | null } | undefined;
 
                 try {
                     targetFile = await this.readFileAsync('hm-rega', `regascripts/${regascript}`);
@@ -250,15 +270,13 @@ class HmRega extends utils.Adapter {
     private main(): void {
         this.config.reconnectionInterval = Math.round(Number(this.config.reconnectionInterval)) || 30;
 
-        if (this.config.pollingTrigger) {
-            this.config.pollingTrigger = this.config.pollingTrigger.replace(':', '.').replace(FORBIDDEN_CHARS, '_');
-
-            if (this.config.pollingTrigger.match(/^BidCoS-RF/)) {
-                this.pollingTrigger = `${this.config.rfdAdapter}.${this.config.pollingTrigger}`;
-            } else {
-                this.pollingTrigger = `${this.config.hs485dAdapter}.${this.config.pollingTrigger}`;
-            }
-
+        const pollingTrigger = resolvePollingTrigger(this.config.pollingTrigger, this.config);
+        if (pollingTrigger === null) {
+            this.log.warn(
+                `The hm-rpc instance for the trigger "${this.config.pollingTrigger}" is not set or not enabled. Please enter the full state ID as trigger, e.g. "hm-rpc.0.BidCoS-RF.50.PRESS_SHORT"`,
+            );
+        } else if (pollingTrigger) {
+            this.pollingTrigger = pollingTrigger;
             this.log.info(`subscribe ${this.pollingTrigger}`);
             this.subscribeForeignStates(this.pollingTrigger);
         }
@@ -434,13 +452,17 @@ class HmRega extends utils.Adapter {
     }
 
     private async onStateChange(id: string, state: ioBroker.State | null | undefined): Promise<void> {
-        if (!state || state.ack) {
-            if (state && id === this.pollingTrigger) {
-                this.log.info('pollingTrigger');
-                if (this.config.syncVariables) {
-                    void this.pollVariables();
-                }
+        // any state can be the trigger (#826), so ack=false must not be written to the CCU
+        if (state && this.pollingTrigger && id === this.pollingTrigger) {
+            this.log.info('pollingTrigger');
+            if (this.config.syncVariables) {
+                void this.pollVariables();
             }
+            return;
+        }
+
+        if (!state || state.ack) {
+            // nothing to do
         } else if (id.match(/_ALARM$/)) {
             this.setTimeout(() => this.acknowledgeAlarm(id), 100);
         } else if (this.isRpcState(id, 'updated')) {
@@ -500,7 +522,7 @@ class HmRega extends utils.Adapter {
                     rid[2] = '41';
                 }
 
-                if (!this.states[id] && id !== this.pollingTrigger) {
+                if (!this.states[id]) {
                     if (!id.match(/\.updated$/)) {
                         this.log.warn(`Got unexpected ID: ${id}`);
                     }
@@ -836,7 +858,7 @@ class HmRega extends utils.Adapter {
         let data: RegaPollResult;
         try {
             // CCU sometimes uses -inf or nan, we should handle them as null
-            data = JSON.parse(raw.replace(/\n/gm, '').replace(/-inf|nan/g, 'null'));
+            data = parseRegaJson(raw);
         } catch {
             this.log.error(`Cannot parse answer for polling: ${raw}`);
             return;
@@ -1660,7 +1682,7 @@ class HmRega extends utils.Adapter {
 
         let data: RegaDatapoints;
         try {
-            data = JSON.parse(raw!.replace(/\n/gm, ''));
+            data = parseRegaJson(raw!);
         } catch {
             this.log.error(`Cannot parse answer for datapoints: ${raw}`);
             return;
@@ -1960,12 +1982,22 @@ class HmRega extends utils.Adapter {
         });
 
         const response: string[] = [];
+        /** Existing variables with min/max on a type other than number, which js-controller rejects (#491) */
+        const invalidRange = new Map<string, ioBroker.StateObject>();
 
         if (doc) {
             for (const row of doc.rows) {
-                const id = row.value?._id.split('.').pop();
+                const existing = row.value as ioBroker.StateObject | undefined;
+                const id = existing?._id.split('.').pop();
                 if (id) {
                     response.push(id);
+                }
+                if (
+                    existing?.common &&
+                    existing.common.type !== 'number' &&
+                    ('min' in existing.common || 'max' in existing.common)
+                ) {
+                    invalidRange.set(existing._id, existing);
                 }
             }
             this.log.info(`got ${doc.rows.length} variables`);
@@ -1978,7 +2010,7 @@ class HmRega extends utils.Adapter {
         let data: Record<string, RegaVariable>;
         try {
             // CCU sometimes uses -inf or nan, we should handle them as null
-            data = JSON.parse(raw!.replace(/\n/gm, '').replace(/-inf|nan/g, 'null'));
+            data = parseRegaJson(raw!);
         } catch {
             this.log.error(`Cannot parse answer for variables: ${raw}`);
             return;
@@ -2018,10 +2050,11 @@ class HmRega extends utils.Adapter {
                 native,
             };
 
-            if (data[dp].ValueMin || data[dp].ValueMin === 0) {
+            // js-controller only allows min/max on numbers, ReGa delivers them for logic and string variables, too (#491)
+            if (common.type === 'number' && (data[dp].ValueMin || data[dp].ValueMin === 0)) {
                 common.min = native.ValueMin as number;
             }
-            if (data[dp].ValueMax || data[dp].ValueMax === 0) {
+            if (common.type === 'number' && (data[dp].ValueMax || data[dp].ValueMax === 0)) {
                 common.max = native.ValueMax as number;
             }
             if (data[dp].ValueUnit) {
@@ -2066,6 +2099,13 @@ class HmRega extends utils.Adapter {
 
             if (!this.objects[fullId]) {
                 this.objects[fullId] = true;
+                const existing = invalidRange.get(fullId);
+                if (existing && common.type !== 'number') {
+                    // extendForeignObject keeps attributes, so remove min/max with a complete write
+                    delete existing.common.min;
+                    delete existing.common.max;
+                    await this.setForeignObjectAsync(fullId, existing);
+                }
                 await this.extendForeignObjectAsync(fullId, obj);
             }
 
