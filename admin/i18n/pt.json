@@ -34,6 +34,7 @@
     "Sync rooms": "quartos",
     "Sync variables": "variáveis",
     "trigger": "acionar",
+    "trigger_help": "ID de estado completo, p. ex. hm-rpc.0.BidCoS-RF.50.PRESS_SHORT ou 0_userdata.0.trigger. A forma curta BidCoS-RF:50.PRESS_SHORT continua a ser suportada.",
     "Use https": "use https",
     "Username": "Username",
     "Virtual Devices": "Virtual Devices",
