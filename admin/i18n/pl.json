@@ -34,6 +34,7 @@
     "Sync rooms": "pokoje",
     "Sync variables": "zmienne",
     "trigger": "cyngiel",
+    "trigger_help": "Pełny identyfikator stanu, np. hm-rpc.0.BidCoS-RF.50.PRESS_SHORT lub 0_userdata.0.trigger. Krótka forma BidCoS-RF:50.PRESS_SHORT jest nadal obsługiwana.",
     "Use https": "użyj https",
     "Username": "Nazwa Użytkownika",
     "Virtual Devices": "Virtual Devices",
