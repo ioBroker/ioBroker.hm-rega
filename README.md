@@ -208,7 +208,7 @@ You can also change the port in the command line: `iob set hm-rega.<instance> --
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 6.3.0 (2026-12-27)
 * (@GermanBluefox) The polling trigger can now be any full state ID (#826)
 * (@GermanBluefox) Replaced the outdated screenshots of the instance settings in the documentation (#768)
 * (@GermanBluefox) Devices whose interface no longer exists on the CCU (e.g. leftovers of deleted CUxD devices) and their channels are skipped: they aborted the script, so no device names, rooms, functions or favorites were read at all (`Cannot parse answer for devices`) (#793, #414)
@@ -237,10 +237,6 @@ You can also change the port in the command line: `iob set hm-rega.<instance> --
 
 ### 5.1.0 (2024-08-29)
 * (@foxriver76) added notification if devices are low on battery
-
-### 5.0.0 (2024-07-18)
-* (bluefox) required node 18
-* (bluefox) updated dependencies
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 

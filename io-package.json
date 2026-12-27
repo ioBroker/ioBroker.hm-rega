@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "hm-rega",
-    "version": "6.2.0",
+    "version": "6.3.0",
     "news": {
+      "6.3.0": {
+        "en": "The polling trigger can now be any full state ID (#826)\nReplaced the outdated screenshots of the instance settings in the documentation (#768)\nDevices whose interface no longer exists on the CCU (e.g. leftovers of deleted CUxD devices) and their channels are skipped: they aborted the script, so no device names, rooms, functions or favorites were read at all (`Cannot parse answer for devices`) (#793, #414)",
+        "de": "Der Wahltrigger kann nun jede Vollstaat-ID sein (#826)\nVeraltete Screenshots der Instanzeinstellungen in der Dokumentation ersetzt (#768)\nGeräte, deren Interface nicht mehr auf der CCU existiert (z. B. Reste gelöschter CUxD-Geräte) und ihre Kanäle werden übersprungen: Sie haben das Script abgebrochen, also wurden keine Gerätenamen, Räume, Funktionen oder Favoriten gelesen (#793, #414)",
+        "ru": "Триггером опроса теперь может быть любой полный идентификатор состояния (#826)\nЗаменены устаревшие скриншоты настроек экземпляра в документации (#768)\nУстройства, интерфейс которых больше не существует в CCU (например, остатки удаленных устройств CuxD) и их каналы пропущены: скрипт прерван, поэтому имена устройств, комнаты, функции или избранное вообще не были прочитаны (`Невозможно проанализировать ответ для устройств`) (#793, #414)",
+        "pt": "O gatilho agora pode ser qualquer ID de estado (#826)\nSubstituiu as capturas de tela antigas da instância na documentação (#768)\nDispositivos cuja interface não existe mais na CCU (ex. restos de dispositivos CuxD excluídos) e seus canais são ignorados: eles abortaram o script e nenhum nome, sala, função ou favorito foi lido (`Não é possível analisar a resposta para dispositivos`) (#793, #414)",
+        "nl": "De trigger voor de peiling kan nu elke volledige staats-ID zijn (#826)\nDe verouderde schermafbeeldingen van de instantie-instellingen in de documentatie vervangen (#768)\nApparaten waarvan de interface niet meer bestaat op de CCU (bijv. restanten van verwijderde CUxD-apparaten) en hun kanalen worden overgeslagen: ze hebben het script afgebroken, zodat er helemaal geen apparaatnamen, kamers, functies of favorieten werden gelezen (`Kan antwoord voor apparaten niet ontleden? ') (#793, #414)",
+        "fr": "Le sondage peut désormais être un identifiant complet (#826)\nA remplacé les anciennes captures d'écran des paramètres de l'instance dans la documentation (#768)\nLes appareils dont l'interface n'existe plus sur la CCU (par exemple, les restes d'appareils CuxD supprimés) et leurs chaînes sont ignorées : le script a abandonné, aucun nom d'appareil, aucune salle, aucune fonction ou aucun favori n'a été lu (« Impossible d'analyser la réponse pour les appareils ») (#793, #414)",
+        "it": "Il sondaggio può ora essere un ID completo (#826)\nSostituite le vecchie schermate delle istanze nella documentazione (#768)\nDispositivi la cui interfaccia non esiste più sulla CCU (ad es. residui di dispositivi CUxD eliminati) e i cui canali sono saltati: lo script è stato interrotto, quindi non sono stati letti nomi, stanze, funzioni o preferiti (#793, #414)",
+        "es": "La votación ahora puede ser cualquier ID estatal (#826)\nSustituyó las anticuadas capturas de la configuración de instancia de la documentación (#768)\nDispositivos cuya interfaz ya no existe en la CCU (p. ej., restos de dispositivos CUxD eliminados) y sus canales se saltan: abortan el guion y no se lee ningún nombre de dispositivo, habitación, función o favorito (`No se puede analizar la respuesta de los dispositivos`) (#793, #414)",
+        "pl": "Wyzwalaczem głosowania może być teraz dowolny pełny identyfikator stanu (#826)\nZastąpiono nieaktualne zrzuty ekranu ustawień instancji w dokumentacji (#768)\nUrządzenia, których interfejs nie istnieje już w CCU (np. pozostałości usuniętych urządzeń CuxD) i ich kanały są pomijane: przerwały skrypt, więc nie odczytano żadnych nazw urządzeń, pomieszczeń, funkcji ani ulubionych (`Nie można przeanalizować odpowiedzi dla urządzeń „) (#793, #414)",
+        "uk": "Тригером опитування тепер може бути будь-який повний ідентифікатор стану (#826)\nЗамінено застарілі скріншоти налаштувань екземпляра в документації (#768)\nПристрої, інтерфейс яких більше не існує на CCU (наприклад, залишки видалених пристроїв CUxD) та їхні канали пропущені: вони перервали сценарій, тому імена пристроїв, кімнати, функції чи вибрані взагалі не були прочитані (`Неможливо аналізувати відповідь для пристроїв`) (#793, #414)",
+        "zh-cn": "轮询触发器现在可以是任何完整的状态 ID (#826)\n替换了文档中过时的实例设置屏幕截图 (#768)\n在 CCU 上不再存在接口（例如已删除 CuxD 设备的剩余部分）且其频道被跳过的设备：它们中止了脚本，因此根本没有读取任何设备名称、房间、功能或收藏夹（“无法解析设备的答案”）(#793, #414)"
+      },
       "6.2.0": {
         "en": "Admin >= 7.6.20 is required now\nFixed `401 Unauthorized` with HTTPS and CCU authentication: since 6.0.0 the instance settings stored username and password unencrypted, but the adapter decrypted them. They are now encrypted by the admin and decrypted by js-controller (`encryptedNative`), credentials stored unencrypted are encrypted on the next start. If the CCU still answers with 401, enter username and password again (#813)\nThe state values are read again when a datapoint of the CCU delivers an ENUM text like `STATE_NOT_AVAILABLE` (e.g. unused channels of the HmIP-FALMOT-C12): such an answer could not be parsed, so no values were read at all (#673)\nNames and texts of system variables that contain \"nan\" or \"inf\" (e.g. \"Finanzen\") are no longer corrupted\nLogic and string system variables get no `min`/`max` anymore, existing ones are cleaned up (#491)\nAdded the Ukrainian translation of the instance settings and adjusted the layout of the settings for very small and very large screens",
         "de": "Admin >= 7.6.20 ist jetzt nötig\n`401 Unauthorized` mit HTTPS und CCU-Authentifizierung behoben: Seit 6.0.0 speichern Instanzeinstellungen Username und Passwort unverschlüsselt, aber der Adapter entschlüsselt. Sie sind jetzt vom Admin verschlüsselt und von js-controller entschlüsselt (`EncryptedNative`), unverschlüsselt gespeicherte Daten. Antwortet die CCU immer noch 401, geben Sie Username und Passwort erneut ein (#813)\nDie Statuswerte werden erneut gelesen, wenn ein Datenpunkt der Zentralsteuereinheit ENUM-Text wie `STATE_NOT_AVAILABLE` liefert (z. B. unbenutzte Kanäle des HMIP-Falmot-C12). #673\nNamen und Texte von Systemvariablen mit „nan“ oder „inf“ (z. B. „Finanzen“) sind nicht mehr beschädigt\nLogik und String-Systemvariablen haben kein `min`/`max` mehr, bestehende werden bereinigt (#491)\nDie Instanzeinstellungen wurden ins Ukrainische übersetzt und für sehr kleine und sehr große Bildschirme angepasst",
@@ -80,19 +93,6 @@
         "pl": "węzeł 16 z powodu adapter-core 3.x\nusunąć pakiety - żądanie usunąć\n",
         "uk": "необхідний вузол 16 через адаптер-core 3.x.x\nвидалити депресований пакет - запит\n",
         "zh-cn": "由于适应能力较重的3.x,不需要16。\nd. 取消配件-请求\n"
-      },
-      "3.0.47": {
-        "en": "Updated packages",
-        "de": "Aktualisierte Pakete",
-        "ru": "Обновленные пакеты",
-        "pt": "Pacotes atualizados",
-        "nl": "Verouderde pakketten",
-        "fr": "Forfaits mis à jour",
-        "it": "Pacchetti aggiornati",
-        "es": "Paquetes actualizados",
-        "pl": "Pakiet upoważniony",
-        "uk": "Оновлені пакети",
-        "zh-cn": "最新一揽子计划"
       }
     },
     "titleLang": {
