@@ -6,15 +6,23 @@
 import * as http from 'node:http';
 import * as https from 'node:https';
 import axios from 'axios';
-import iconv from 'iconv-lite';
 import { Parser } from 'xml2js';
 
 const parser = new Parser({ explicitArray: false });
 
+/**
+ * Encodes a script in ISO-8859-1, the encoding of the CCU. Characters that do not exist there become `?`
+ *
+ * @param script the ReGa script
+ */
+export function encodeScript(script: string): Buffer {
+    return Buffer.from(script.replace(/[\u0100-\uffff]/g, '?'), 'latin1');
+}
+
 /** Reasons why the ReGaHSS is not usable - they are passed to the `ready` callback */
 export type RegaError = 'ReGaHSS down' | 'CCU unreachable' | 'No IP defined!';
 
-/** Callback of a single ReGa script execution. `stdout` is undefined if the script was dropped */
+/** Callback of a single ReGa script execution. `stdout` is undefined if the script was not executed */
 export type RegaCallback = (stdout?: string, xml?: Record<string, any>) => void;
 
 export interface RegaOptions {
@@ -32,13 +40,15 @@ export interface RegaOptions {
     secure: boolean;
     username: string;
     password: string;
+    /** Milliseconds to wait for an answer of the CCU, default 90 seconds */
+    requestTimeout?: number;
     /** Called on every connection state change - without an error the CCU is up */
     ready: (err?: RegaError) => void;
 }
 
 interface PendingRequest {
     script: string;
-    callback?: RegaCallback;
+    callbacks: RegaCallback[];
 }
 
 export class Rega {
@@ -47,6 +57,7 @@ export class Rega {
     private readonly protocol: string;
     private readonly request: typeof https.request;
     private readonly reconnectionInterval: number;
+    private readonly requestTimeout: number;
 
     private pendingRequests: PendingRequest[] = [];
     private reconnectTimer: NodeJS.Timeout | null = null;
@@ -58,6 +69,7 @@ export class Rega {
         this.options = options;
         this.logger = options.logger;
         this.reconnectionInterval = options.reconnectionInterval || 30;
+        this.requestTimeout = options.requestTimeout || 90_000;
 
         if (options.secure) {
             this.protocol = 'https://';
@@ -110,6 +122,8 @@ export class Rega {
         // if a specific web-interface port provided, use it, else use default https/http
         axios(`${this.protocol + this.options.ccuIp}:${this.options.webinterfacePort}/ise/checkrega.cgi`, {
             httpsAgent,
+            // a CCU that is starting may accept the connection, but never answer
+            timeout: this.requestTimeout,
         })
             .then(response => {
                 if (this.destroyed) {
@@ -186,7 +200,8 @@ export class Rega {
      * Executes a ReGa script on the CCU.
      *
      * Only one request is in flight at a time, all others are queued. Calling it without a script
-     * processes the next queued request.
+     * processes the next queued request. A script that is still pending is not queued again, the callback gets
+     * the answer of the pending one.
      *
      * @param script the ReGa script
      * @param callback called with the stdout of the script
@@ -209,11 +224,15 @@ export class Rega {
                     this.logger.warn(
                         `Script "${script.slice(0, 80).replace(/\n/g, ' ')}" ignored, because still pending.`,
                     );
+                    if (callback) {
+                        // without an answer the caller would wait forever
+                        pendingRequest.callbacks.push(callback);
+                    }
                     return;
                 }
             }
 
-            this.pendingRequests.push({ script, callback });
+            this.pendingRequests.push({ script, callbacks: callback ? [callback] : [] });
 
             if (this.pendingRequests.length > 1) {
                 this.logger.debug(`${this.pendingRequests.length} pending requests`);
@@ -228,8 +247,22 @@ export class Rega {
         this.logger.debug(`--> ${currentScript.slice(0, 80).replace(/\n/g, ' ')}`);
 
         const auth = `Basic ${Buffer.from(`${this.options.username}:${this.options.password}`).toString('base64')}`;
-        const timeout = 90 * 1000;
-        const body = iconv.encode(currentScript, 'ISO-8859-1');
+        const timeout = this.requestTimeout;
+        const body = encodeScript(currentScript);
+
+        let lost = false;
+        const onConnectionLost = (message: string): void => {
+            if (lost || this.destroyed) {
+                return;
+            }
+            lost = true;
+            this.logger.error(message);
+            this.connected = false;
+            this.options.ready('CCU unreachable');
+
+            // try to reconnect
+            this.reconnect();
+        };
 
         const postReq = this.request(
             {
@@ -251,6 +284,15 @@ export class Rega {
 
                 res.on('data', chunk => (data += chunk.toString()));
 
+                // `end` is not emitted in this case, so the queue would never go on
+                res.on('close', () => {
+                    if (!res.complete) {
+                        onConnectionLost(
+                            `The connection has been closed before fully receiving the response data: ${JSON.stringify(data)}`,
+                        );
+                    }
+                });
+
                 res.on('end', () => {
                     const pos = data.lastIndexOf('<xml>');
                     const stdout = data.substring(0, pos);
@@ -262,19 +304,14 @@ export class Rega {
                         const task = this.pendingRequests.shift();
 
                         // if connection lost during the process, pending requests (task) will be empty
-                        if (task && typeof task.callback === 'function') {
+                        if (task?.callbacks.length) {
                             if (result?.xml) {
-                                task.callback(stdout, result.xml);
+                                task.callbacks.forEach(callback => callback(stdout, result.xml));
                             } else {
                                 if (res.statusCode === 401) {
                                     this.logger.error(
                                         `<-- 401 Unauthorized: the CCU rejected the credentials, please enter username and password again in the instance settings`,
                                     );
-                                } else if (!res.complete) {
-                                    this.logger.error(
-                                        'The connection has been closed before fully receiving the response data',
-                                    );
-                                    this.logger.error(`<-- Incomplete response: ${JSON.stringify(data)}`);
                                 } else {
                                     this.logger.error(`<-- invalid response: ${JSON.stringify(data)}`);
                                 }
@@ -302,14 +339,7 @@ export class Rega {
             postReq.destroy(new Error('Aborted due to timeout'));
         });
 
-        postReq.on('error', e => {
-            this.logger.error(`post request error: ${e.message}`);
-            this.connected = false;
-            this.options.ready('CCU unreachable');
-
-            // try to reconnect
-            this.reconnect();
-        });
+        postReq.on('error', e => onConnectionLost(`post request error: ${e.message}`));
 
         postReq.write(body);
         postReq.end();
