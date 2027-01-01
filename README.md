@@ -208,6 +208,9 @@ You can also change the port in the command line: `iob set hm-rega.<instance> --
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (@GermanBluefox) Redundant pair of js-controller: supports the mode `warm`. The instance already runs on the second host and takes over within a few seconds, only the master talks to the CCU
+
 ### 6.3.0 (2026-12-27)
 * (@GermanBluefox) The polling trigger can now be any full state ID (#826)
 * (@GermanBluefox) Replaced the outdated screenshots of the instance settings in the documentation (#768)
