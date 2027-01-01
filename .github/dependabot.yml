@@ -1,4 +1,4 @@
-# Dependabot will run on day 2 of each month at 01:29 (Europe/Berlin timezone)
+# Dependabot will check npm daily and the GitHub actions on day 2 of each month at 01:29 (Europe/Berlin timezone)
 version: 2
 updates:
 
@@ -21,6 +21,7 @@ updates:
   - package-ecosystem: 'github-actions'
     directory: '/'
     schedule:
-      interval: 'monthly'
+      interval: 'cron'
       timezone: 'Europe/Berlin'
+      cronjob: '29 1 2 * *'
     open-pull-requests-limit: 15
