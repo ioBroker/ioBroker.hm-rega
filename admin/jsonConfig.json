@@ -51,6 +51,8 @@
                     "newLine": true,
                     "xs": 12,
                     "sm": 12,
+                    "md": 12,
+                    "lg": 12,
                     "xl": 12
                 },
                 "rfdEnabled": {
@@ -190,6 +192,8 @@
                     "newLine": true,
                     "xs": 12,
                     "sm": 12,
+                    "md": 12,
+                    "lg": 12,
                     "xl": 12
                 },
                 "polling": {
@@ -426,6 +430,11 @@
                     "type": "text",
                     "label": "Web interface protocol",
                     "hidden": "true",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12,
                     "onChange": {
                         "alsoDependsOn": ["useHttps"],
                         "calculateFunc": "data.useHttps ? 'https' : 'http'"
