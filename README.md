@@ -208,7 +208,7 @@ You can also change the port in the command line: `iob set hm-rega.<instance> --
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 6.4.0 (2027-01-02)
 * (@GermanBluefox) Redundant pair of js-controller: supports the mode `warm`. The instance already runs on the second host and takes over within a few seconds, only the master talks to the CCU
 * (@GermanBluefox) The adapter reconnects if the CCU closes the connection in the middle of an answer. Before, no script was executed any more until the adapter was restarted
 * (@GermanBluefox) The connection check has a timeout now: a CCU that accepted the connection but did not answer (e.g. while starting) blocked the reconnection
@@ -242,9 +242,6 @@ You can also change the port in the command line: `iob set hm-rega.<instance> --
 * (bluefox) migrated the configuration dialog to JSON config (requires admin 6.17.14 or newer)
 * (bluefox) the ports of the ReGaHSS API and of the web interface can now be configured in the expert mode
 * (bluefox) required js-controller 5.0.19
-
-### 5.1.0 (2024-08-29)
-* (@foxriver76) added notification if devices are low on battery
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 

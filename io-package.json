@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "hm-rega",
-    "version": "6.3.0",
+    "version": "6.4.0",
     "news": {
+      "6.4.0": {
+        "en": "Redundant pair of js-controller: supports the mode `warm`\nReconnects if the CCU closes the connection in the middle of an answer\nThe connection check has a timeout now\nAll callers of a script that is still pending get the answer\nAdapter requires node.js >= 22.22.2 now\nUpdated packages (`@iobroker/adapter-core` 4.0), removed `iconv-lite`",
+        "de": "Redundantes Paar von js-controllern: unterstützt den Modus `warm`\nVerbindet sich neu, wenn die CCU die Verbindung mitten in einer Antwort schließt\nDie Verbindungsprüfung hat jetzt ein Zeitlimit\nAlle Aufrufer eines noch laufenden Skripts erhalten die Antwort\nDer Adapter benötigt jetzt node.js >= 22.22.2\nPakete aktualisiert (`@iobroker/adapter-core` 4.0), `iconv-lite` entfernt",
+        "ru": "Резервная пара js-controller: поддерживается режим `warm`\nПереподключение, если CCU закрывает соединение посреди ответа\nПроверка соединения теперь имеет тайм-аут\nВсе запросившие ещё выполняющийся скрипт получают ответ\nАдаптеру теперь требуется node.js >= 22.22.2\nОбновлены пакеты (`@iobroker/adapter-core` 4.0), удалён `iconv-lite`",
+        "pt": "Par redundante de js-controller: suporta o modo `warm`\nVolta a ligar se a CCU fechar a ligação a meio de uma resposta\nA verificação da ligação tem agora um tempo limite\nTodos os que pedem um script ainda pendente recebem a resposta\nO adaptador requer agora node.js >= 22.22.2\nPacotes atualizados (`@iobroker/adapter-core` 4.0), `iconv-lite` removido",
+        "nl": "Redundant paar van js-controllers: ondersteunt de modus `warm`\nMaakt opnieuw verbinding als de CCU de verbinding midden in een antwoord sluit\nDe verbindingscontrole heeft nu een time-out\nAlle aanvragers van een nog lopend script krijgen het antwoord\nDe adapter vereist nu node.js >= 22.22.2\nPakketten bijgewerkt (`@iobroker/adapter-core` 4.0), `iconv-lite` verwijderd",
+        "fr": "Paire redondante de js-controller : prend en charge le mode `warm`\nSe reconnecte si la CCU ferme la connexion au milieu d'une réponse\nLa vérification de la connexion a désormais un délai d'expiration\nTous les appelants d'un script encore en attente reçoivent la réponse\nL'adaptateur nécessite désormais node.js >= 22.22.2\nPaquets mis à jour (`@iobroker/adapter-core` 4.0), `iconv-lite` supprimé",
+        "it": "Coppia ridondante di js-controller: supporta la modalità `warm`\nSi riconnette se la CCU chiude la connessione a metà di una risposta\nIl controllo della connessione ha ora un timeout\nTutti i richiedenti di uno script ancora in corso ricevono la risposta\nL'adattatore richiede ora node.js >= 22.22.2\nPacchetti aggiornati (`@iobroker/adapter-core` 4.0), `iconv-lite` rimosso",
+        "es": "Par redundante de js-controller: admite el modo `warm`\nSe reconecta si la CCU cierra la conexión en medio de una respuesta\nLa comprobación de la conexión tiene ahora un tiempo límite\nTodos los que solicitan un script aún pendiente reciben la respuesta\nEl adaptador requiere ahora node.js >= 22.22.2\nPaquetes actualizados (`@iobroker/adapter-core` 4.0), se eliminó `iconv-lite`",
+        "pl": "Redundantna para js-controller: obsługuje tryb `warm`\nŁączy się ponownie, jeśli CCU zamknie połączenie w trakcie odpowiedzi\nSprawdzanie połączenia ma teraz limit czasu\nWszyscy wywołujący skrypt, który jeszcze trwa, otrzymują odpowiedź\nAdapter wymaga teraz node.js >= 22.22.2\nZaktualizowano pakiety (`@iobroker/adapter-core` 4.0), usunięto `iconv-lite`",
+        "uk": "Резервна пара js-controller: підтримується режим `warm`\nПовторне підключення, якщо CCU закриває з'єднання посеред відповіді\nПеревірка з'єднання тепер має тайм-аут\nУсі, хто запитав скрипт, що ще виконується, отримують відповідь\nАдаптер тепер потребує node.js >= 22.22.2\nОновлено пакети (`@iobroker/adapter-core` 4.0), видалено `iconv-lite`",
+        "zh-cn": "js-controller 冗余对：支持 `warm` 模式\n如果 CCU 在应答中途关闭连接，则重新连接\n连接检查现在有超时限制\n仍在执行的脚本的所有调用者都会收到应答\n适配器现在需要 node.js >= 22.22.2\n更新了软件包（`@iobroker/adapter-core` 4.0），移除了 `iconv-lite`"
+      },
       "6.3.0": {
         "en": "The polling trigger can now be any full state ID (#826)\nReplaced the outdated screenshots of the instance settings in the documentation (#768)\nDevices whose interface no longer exists on the CCU (e.g. leftovers of deleted CUxD devices) and their channels are skipped: they aborted the script, so no device names, rooms, functions or favorites were read at all (`Cannot parse answer for devices`) (#793, #414)",
         "de": "Der Wahltrigger kann nun jede Vollstaat-ID sein (#826)\nVeraltete Screenshots der Instanzeinstellungen in der Dokumentation ersetzt (#768)\nGeräte, deren Interface nicht mehr auf der CCU existiert (z. B. Reste gelöschter CUxD-Geräte) und ihre Kanäle werden übersprungen: Sie haben das Script abgebrochen, also wurden keine Gerätenamen, Räume, Funktionen oder Favoriten gelesen (#793, #414)",
@@ -80,19 +93,6 @@
         "pl": "wymagany węzeł 18\nzaktualizowane zależności",
         "uk": "необхідний вузол 18 років\nоновлені залежності",
         "zh-cn": "需要的节点 第 18 条\n更新的依赖关系"
-      },
-      "4.0.0": {
-        "en": "required node 16 due to adapter-core 3.x.x\nremoved deprecated package - `request`\n",
-        "de": "benötigter knoten 16 durch adapter-kern 3.x.x\nabgeschriebenes paket entfernt - anfrage\n",
-        "ru": "требуется нод 16 из-за переходника 3.x.x\nудалили устаревший пакет - запрос\n",
-        "pt": "nó 16 necessário devido ao adaptador-core 3.x.x\npacote desprecated removido - pedido\n",
-        "nl": "node 16 nodig door adaptercore 3.x\nverwijderingspakket\n",
-        "fr": "noeud requis 16 en raison de l'adaptateur-core 3.x.x\npaquet déprécié supprimé - demande\n",
-        "it": "nodo richiesto 16 a causa dell'adattatore-core 3.x.x\nrimosso pacchetto deprecato - richiesta\n",
-        "es": "nodo 16 requerido debido al adaptador-core 3.x.x\npaquete eliminado deprecated - solicitud\n",
-        "pl": "węzeł 16 z powodu adapter-core 3.x\nusunąć pakiety - żądanie usunąć\n",
-        "uk": "необхідний вузол 16 через адаптер-core 3.x.x\nвидалити депресований пакет - запит\n",
-        "zh-cn": "由于适应能力较重的3.x,不需要16。\nd. 取消配件-请求\n"
       }
     },
     "titleLang": {
