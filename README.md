@@ -63,11 +63,11 @@ Create and configure the instance of the hm-rpc adapter, which was installed tog
 
 The selection menu at the top has three areas:
 
-### Area "General settings"
+### Area "Main settings"
 
-![General settings](media/settings-general.png)
+![Main settings](media/settings-general.png)
 
-*General settings*
+*Main settings*
 
 The basic settings are made in this area.
 
@@ -81,29 +81,29 @@ After that, activate the required services and connect every service with the ma
 
 **Polling**
 
-If polling is activated, the adapter reads the ReGaHSS data from the CCU at regular intervals. The interval is set in seconds in the field "interval (s)". Do not set a too small interval, because too many requests can crash the CCU.
+If polling is activated, the adapter reads the ReGaHSS data from the CCU at regular intervals. The interval is set in seconds in the field "Interval (s)". Do not set a too small interval, because too many requests can crash the CCU.
 
-**Trigger**
+**Polling trigger**
 
-To reduce the number of requests from ioBroker to the ReGaHSS, the CCU can also send the data on change. For this, use a virtual button of the CCU, which is switched in a CCU program. By default, this is the button `BidCoS-RF.50.PRESS_SHORT` (virtual key 50 of the CCU, short press), e.g. pressed by a CCU program when a system variable changes. hm-rpc reports the key press, and hm-rega then reads the system variables and programs at once.
+To reduce the number of requests from ioBroker to the ReGaHSS, the CCU can also send the data on change. For this, use a virtual button of the CCU, which is switched in a CCU program. By default, this is the button `BidCoS-RF.50.PRESS_SHORT` (virtual key 50 of the CCU, short press), e.g. pressed by a CCU program when a system variable changes. hm-rpc reports the key press, and hm-rega then reads the system variables at once.
 
 The trigger can be any ioBroker state, entered as full state ID or selected with the object selector, e.g. `hm-rpc.0.BidCoS-RF.50.PRESS_SHORT`, a virtual key of the HmIP-RCV or `0_userdata.0.trigger`. Every change of this state (with or without ack) starts the read. The short form without instance (`BidCoS-RF.50.PRESS_SHORT` or `BidCoS-RF:50.PRESS_SHORT`) is still supported: it is appended to the rfd instance if it starts with `BidCoS-RF`, otherwise to the wired instance, which must be enabled.
 
-### Area "Synchronize"
+### Area "Synchronization"
 
-![Synchronize](media/settings-sync.png)
+![Synchronization](media/settings-sync.png)
 
-*Synchronize*
+*Synchronization*
 
 Here you define which information is copied from the CCU to ioBroker. The adapter creates the according objects and states in ioBroker.
 
-- **DutyCycle**: shows the duty cycle (in %). It is read when the adapter starts; to update it regularly, set the "interval (s)" next to it (0 = no cyclic update)
-- **variables**: copies the system variables from the CCU, with **Invisible variables** also the hidden ones (see the FAQ)
-- **programs**: copies the program names from the CCU
-- **names**: copies the plain text names of the data points from the CCU
-- **favorites**: copies the favorites and lists them
-- **rooms**: copies the rooms and lists them
-- **functions**: copies the functions and lists them
+- **Duty cycle**: shows the duty cycle (in %). It is read when the adapter starts; to update it regularly, set the "Interval (s)" next to it (0 = no cyclic update)
+- **System variables**: copies the system variables from the CCU, with **Invisible system variables** also the hidden ones (see the FAQ)
+- **Programs**: copies the program names from the CCU
+- **Names**: updates the names of the devices, channels and data points when they are changed on the CCU (new objects always get the names of the CCU)
+- **Favorites**: copies the favorites into the enum of the field "Category ID" next to it
+- **Rooms**: copies the rooms into the enum of the field "Category ID" next to it
+- **CCU functions**: copies the functions ("Gewerke" in the German CCU) into the enum of the field "Category ID" next to it
 
 ### Area "Additional settings"
 
@@ -111,7 +111,7 @@ Here you define which information is copied from the CCU to ioBroker. The adapte
 
 *Additional settings*
 
-Here you decide if https (an encrypted connection) must be used. If https is activated, you must enter the user name and the according password. The ports of the ReGaHSS API ("Rega port") and of the web interface are only shown in the *expert mode*.
+Here you decide if https (an encrypted connection) must be used. If https is activated, you must enter the user name and the according password. The ports of the ReGaHSS API ("ReGa port") and of the web interface are only shown in the *expert mode*.
 
 When all settings are done, close the configuration page with the button "save and close" below the settings. The adapter stops, and the instance starts again with the new values.
 
@@ -167,7 +167,7 @@ Wait about 10 to 20 seconds and then check the tab "Enums" and the objects (`enu
 
 ### How can I synchronize the hidden (invisible) variables, for example, of the HMIP-PSM?
 
-Since version 2.4.0 it is possible to synchronize hidden variables. Open the settings of hm-rega. On the tab "Synchronize" you find the option `Invisible variables` if the option `variables` is activated.
+Since version 2.4.0 it is possible to synchronize hidden variables. Open the settings of hm-rega. On the tab "Synchronization" you find the option `Invisible system variables` if the option `System variables` is activated.
 
 ### I want to execute my own scripts on the CCU from ioBroker. Is this possible?
 
@@ -199,7 +199,7 @@ To use the default ports again, enter `443` or `80` according to your protocol, 
 
 ### My ReGa API does not use port 8181 (HTTPS: 48181). Can I use the adapter anyway?
 
-Yes. Switch on the *expert mode* in the admin, and you can set the option `Rega port` on the tab "Additional settings".
+Yes. Switch on the *expert mode* in the admin, and you can set the option `ReGa port` on the tab "Additional settings".
 
 You can also change the port in the command line: `iob set hm-rega.<instance> --homematicPort <port>`
 
@@ -208,6 +208,9 @@ You can also change the port in the command line: `iob set hm-rega.<instance> --
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (@Apollon77) Revised all texts and the translations
+
 ### 6.4.0 (2027-01-02)
 * (@GermanBluefox) Redundant pair of js-controller: supports the mode `warm`. The instance already runs on the second host and takes over within a few seconds, only the master talks to the CCU
 * (@GermanBluefox) The adapter reconnects if the CCU closes the connection in the middle of an answer. Before, no script was executed any more until the adapter was restarted
