@@ -18,6 +18,7 @@ npm run lint                              # eslint (@iobroker/eslint-config, fla
 npx eslint -c eslint.config.mjs --fix src # autofix + prettier formatting
 
 npm run test:package                      # validates package.json / io-package.json / admin JSON (fast)
+npm run test:unit                         # tests the transport (build/lib/rega.js) against a local HTTP server, needs the build
 npm run test:integration                  # starts a real js-controller + adapter instance
 npx mocha test/integrationAdapter --exit --grep "sendTo"   # single test
 npm run release-patch                     # @alcalzone/release-script, moves README changelog into io-package news
@@ -52,8 +53,8 @@ A `Rega` class wrapping the CCU's HTTP interface. Two different ports are involv
 
 Details that bite:
 
-- Requests are **strictly serialized**: `pendingRequests` acts as a queue with one request in flight; an identical script that is already pending is dropped with a warning. 90 s timeout.
-- The request body is encoded **ISO-8859-1** (`iconv-lite`) — the CCU is not UTF-8.
+- Requests are **strictly serialized**: `pendingRequests` acts as a queue with one request in flight; an identical script that is already pending is not executed again (warning), its caller gets the answer of the pending one. 90 s timeout, also for the liveness probe. A connection lost in the middle of an answer triggers a reconnect.
+- The request body is encoded **ISO-8859-1** (`encodeScript()`, unknown characters become `?`) — the CCU is not UTF-8.
 - The response is `stdout` followed by a trailing `<xml>…</xml>` block, split at `lastIndexOf('<xml>')` and parsed with `xml2js`. A missing `<xml>` block is treated as "ReGaHSS down" and triggers reconnect.
 - All connection state changes funnel through the single `options.ready(err)` callback (`RegaError` | undefined), which lands in `HmRega.onRegaReady()`. A successful ready runs the whole initial sync sequence, so it is re-entered on every reconnect.
 - `destroy()` stops the reconnect timer; it is called from `onUnload`.

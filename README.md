@@ -208,6 +208,14 @@ You can also change the port in the command line: `iob set hm-rega.<instance> --
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (@GermanBluefox) Redundant pair of js-controller: supports the mode `warm`. The instance already runs on the second host and takes over within a few seconds, only the master talks to the CCU
+* (@GermanBluefox) The adapter reconnects if the CCU closes the connection in the middle of an answer. Before, no script was executed any more until the adapter was restarted
+* (@GermanBluefox) The connection check has a timeout now: a CCU that accepted the connection but did not answer (e.g. while starting) blocked the reconnection
+* (@GermanBluefox) If the same script is requested again while it is still pending, all callers get the answer. Before, the second one waited forever
+* (@GermanBluefox) Adapter requires node.js >= 22.22.2 now
+* (@GermanBluefox) Updated packages (`@iobroker/adapter-core` 4.0), removed `iconv-lite`
+
 ### 6.3.0 (2026-12-27)
 * (@GermanBluefox) The polling trigger can now be any full state ID (#826)
 * (@GermanBluefox) Replaced the outdated screenshots of the instance settings in the documentation (#768)

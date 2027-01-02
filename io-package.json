@@ -151,6 +151,13 @@
     "readme": "https://github.com/ioBroker/ioBroker.hm-rega/blob/master/README.md",
     "icon": "homematic.png",
     "compact": true,
+    "redundancy": {
+      "supportedModes": [
+        "cold",
+        "warm"
+      ],
+      "mode": "warm"
+    },
     "messagebox": true,
     "extIcon": "https://raw.githubusercontent.com/ioBroker/ioBroker.hm-rega/master/admin/homematic.png",
     "keywords": [

@@ -22,12 +22,11 @@
     "url": "https://github.com/ioBroker/ioBroker.hm-rega"
   },
   "engines": {
-    "node": ">=22.19.0"
+    "node": ">=22.22.2"
   },
   "dependencies": {
-    "@iobroker/adapter-core": "^3.4.3",
-    "axios": "^1.20.0",
-    "iconv-lite": "^0.7.3",
+    "@iobroker/adapter-core": "^4.0.0",
+    "axios": "^1.23.0",
     "xml2js": "^0.6.2"
   },
   "devDependencies": {
@@ -35,10 +34,10 @@
     "@alcalzone/release-script-plugin-iobroker": "^5.2.0",
     "@alcalzone/release-script-plugin-license": "^5.2.2",
     "@iobroker/eslint-config": "^2.3.4",
-    "@iobroker/testing": "^6.3.4",
-    "@iobroker/types": "^8.0.2",
-    "@tsconfig/node22": "^22.0.6",
-    "@types/node": "^22.20.4",
+    "@iobroker/testing": "^6.3.6",
+    "@iobroker/types": "^8.0.5",
+    "@tsconfig/node22": "^22.0.8",
+    "@types/node": "^22.20.8",
     "@types/xml2js": "^0.4.14",
     "typescript": "~6.0.3"
   },
@@ -51,6 +50,7 @@
     "watch": "tsc -p tsconfig.build.json --watch",
     "check": "tsc -p tsconfig.json --noEmit",
     "test:package": "mocha test/packageFiles --exit",
+    "test:unit": "mocha test/rega.test.js --exit",
     "test:integration": "mocha test/integrationAdapter --exit",
     "test": "npm run test:package",
     "lint": "eslint -c eslint.config.mjs",

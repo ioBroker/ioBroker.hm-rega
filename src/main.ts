@@ -130,6 +130,9 @@ class HmRega extends utils.Adapter {
     // -----------------------------------------------------------------------------------------
 
     private async onReady(): Promise<void> {
+        // On the slave of a redundant pair everything is loaded, but only the master talks to the CCU
+        await (this as { redundancy?: { whenActive?: () => Promise<void> } }).redundancy?.whenActive?.();
+
         // username and password are in `encryptedNative`, js-controller already decrypted them
         await this.migratePlainTextCredentials();
 
